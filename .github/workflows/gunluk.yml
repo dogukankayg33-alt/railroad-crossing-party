@@ -1,0 +1,62 @@
+name: Gunluk Video
+
+on:
+  schedule:
+    - cron: '0 11 * * *'   # her gün 11:00 UTC (14:00 TR); video ~1 saatte hazır olur
+  workflow_dispatch:
+    inputs:
+      yedek:
+        description: 'Claude yerine yedek plan kullan'
+        type: boolean
+        default: false
+      dakika:
+        description: 'Uzun video süresi (dakika)'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gunluk
+  cancel-in-progress: false
+
+jobs:
+  uret:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Planı yaz, uzun video + Shorts üret, YouTube'a yükle
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_GIZLILIK: ${{ vars.YT_GIZLILIK || 'private' }}
+          UZUN_DAKIKA: ${{ inputs.dakika || vars.UZUN_DAKIKA || '12' }}
+          SHORT_SAYISI: ${{ vars.SHORT_SAYISI || '1' }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node src/gunluk.mjs ${{ inputs.yedek && '--yedek-hikaye' || '' }}
+      # büyük video dosyaları depolama kotasını doldurmasın diye yalnızca plan ve küçük resim saklanır
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plan-${{ github.run_number }}
+          path: |
+            cikti/*.json
+            cikti/*.jpg
+          retention-days: 7
+      - name: Geçmişi kaydet
+        run: |
+          git config user.name "gecit-bot"
+          git config user.email "gecit-bot@users.noreply.github.com"
+          git add data/gecmis.json
+          git diff --cached --quiet || (git commit -m "bölüm: $(date -u +%F)" && git push)

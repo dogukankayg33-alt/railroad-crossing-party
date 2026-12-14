@@ -1,0 +1,13 @@
+levha-sari-disk|1024x1024|yesil|Front view of a round yellow railroad advance warning sign disc with a thick black border and a bold black X across it (no letters), on a short metal bracket, centered, filling 85% of the image
+levha-ucgen-tren|1024x1024|yesil|Front view of a European triangular warning road sign with a thick red border, white center and a black steam locomotive pictogram, centered
+levha-ucgen-bariyer|1024x1024|yesil|Front view of a European triangular warning road sign with a thick red border, white center and a black gate fence pictogram, centered
+levha-elmas|1024x1024|yesil|Front view of a yellow diamond shaped warning road sign with a black border and a black train pictogram, centered
+levha-geri-sayim|1024x1536|yesil|Front view of a tall vertical rectangular railway countdown marker board, white with three red diagonal stripes, centered
+levha-girilmez|1024x1024|yesil|Front view of a round red no entry road sign with a white horizontal bar, centered
+levha-mavi-kare|1024x1024|yesil|Front view of a blue square information road sign with a white tram pictogram, centered
+levha-hiz|1024x1024|yesil|Front view of a round speed limit road sign with a thick red ring and a plain white center (blank, no number), centered
+levha-turuncu-elmas|1024x1024|yesil|Front view of an orange diamond road works warning sign with a black worker pictogram, centered
+levha-mavi-ok|1024x1024|yesil|Front view of a round blue mandatory direction road sign with a white arrow pointing up, centered
+levha-trafik-isigi|1024x1536|mor|Front view of a classic black traffic light with three round lenses stacked vertically (red top, amber middle, green bottom), all lenses unlit but clearly colored, visors over each lens, centered, filling 90% of the image height
+levha-yaya|1024x1536|mor|Front view of a black pedestrian signal box with two square lenses stacked vertically (red top, green bottom), unlit, centered
+levha-hiz-kamera|1024x1024|yesil|Front view of a grey speed camera box on a bracket with a round dark lens, centered

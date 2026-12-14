@@ -1,0 +1,40 @@
+RAILROAD CROSSING PARTY — KANAL METİNLERİ
+==========================================
+
+1) KANAL AÇIKLAMASI (YouTube Studio > Özelleştirme > Temel bilgiler > Açıklama)
+----------------------------------------------------------------------------
+Welcome to Railroad Crossing Party! 🚦🚂
+
+Here, railroad crossings, traffic lights and road signs come to life! Watch funny crossing signals race, dance, slip on banana peels, bounce on trampolines and wait for big trains to pass — ding ding ding!
+
+Every video is packed with:
+🚦 Funny railroad crossing cartoons
+🚂 Trains of all kinds: shinkansen, steam trains, freight trains, trams and more
+🛑 Talking road signs: STOP, yield, warning signs and traffic lights
+🔔 Crossing bells, flashing lights and lots of silly surprises
+
+New videos and Shorts every day! Subscribe and join the party! 🎉
+
+
+(Türkçesi — yüklemeyin, sadece anlamı için)
+Railroad Crossing Party'ye hoş geldiniz! Burada tren geçitleri, trafik ışıkları ve
+yol levhaları canlanıyor! Komik geçit sinyallerinin yarıştığını, dans ettiğini, muz
+kabuğuna bastığını, trambolinde zıpladığını ve büyük trenlerin geçmesini beklediğini
+izleyin. Her gün yeni video ve Shorts! Abone olun, partiye katılın!
+
+
+2) ANAHTAR KELİMELER (YouTube Studio > Ayarlar > Kanal > Temel bilgiler > Anahtar kelimeler)
+-------------------------------------------------------------------------------------------
+Aşağıdaki satırı olduğu gibi yapıştırın (tırnaklar çok kelimeli ifadeleri bir arada tutar):
+
+"railroad crossing party" "railroad crossing" "railroad crossing cartoon" "railroad crossing animation" "fumikiri" "踏切" "踏切アニメ" "level crossing" "crossing signals" "train cartoon" "trains for kids" "train videos for kids" "funny trains" "shinkansen" "traffic light cartoon" "road signs for kids" "kids cartoon" "funny cartoon" "railway crossing" "choo choo train"
+
+
+3) KANAL ÖZETİ
+--------------
+Kanal adı      : Railroad Crossing Party
+Kanal ülkesi   : (Ayarlar > Kanal > Temel bilgiler) — istediğiniz ülke
+Kitle          : Ayarlar > Kanal > Gelişmiş ayarlar > "Evet, çocuklara yönelik olarak ayarla"
+                 (Videolar çocuklara uygun çizgi film; COPPA gereği bu seçilmeli. Otomatik
+                 yükleyici de her videoyu selfDeclaredMadeForKids=true ile işaretliyor.)
+Görseller      : profil-800.png, kapak-2560x1440.jpg, filigran-150.png (bu klasörde)

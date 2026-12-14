@@ -1,0 +1,6 @@
+node_modules/
+cikti/
+.env
+render/arkaplan/*.png
+render/parca/ham/
+ses/muzik/liste.json

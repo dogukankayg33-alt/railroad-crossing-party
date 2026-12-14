@@ -1,0 +1,98 @@
+# ad|boyut|zemin|tarif — lamba-*: lens ortada, çap %55
+lamba-jp|1024x1024|yesil|Japanese railroad crossing warning light head: round black metal housing with a deep black hood/visor over the top half, red fresnel glass lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-us|1024x1024|yesil|American railroad crossing flasher light: round black backplate with a thin white ring, long black tubular visor hood on top, red glass lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-eu|1024x1024|yesil|European railroad crossing light: square white metal backplate with a red border, round red lens with a short black visor, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-sari|1024x1024|yesil|Round warning light head with glossy yellow painted metal housing and black visor, amber yellow fresnel lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-mavi|1024x1024|yesil|Round signal light head with glossy royal blue painted metal housing and a chrome rim, blue fresnel lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-yesil|1024x1024|mor|Round signal light head with matte black housing and a chrome rim, emerald green fresnel lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-pembe|1024x1024|yesil|Round signal light head with glossy pastel pink plastic housing and a white visor, pink lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-mor|1024x1024|yesil|Round signal light head with glossy purple painted metal housing and a black visor, violet lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-turuncu|1024x1024|yesil|Round signal light head with orange painted metal housing, black visor, orange lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-beyaz|1024x1024|yesil|Round signal light head with white painted metal housing, grey visor, clear white frosted lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-krom|1024x1024|yesil|Round signal light head with polished chrome mirror housing and visor, red lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-pirinc|1024x1024|yesil|Antique railway lamp head with polished brass housing, rivets, red glass lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-led|1024x1024|yesil|Modern LED signal head: black square housing with rounded corners, the round lens is a grid of many small red LED dots, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-oyuncak|1024x1024|yesil|Toy railroad crossing light made of glossy red and white plastic like a kids toy, round red lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-camgobegi|1024x1024|yesil|Round signal light head with dark teal housing, cyan lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+lamba-kirmizi|1024x1024|yesil|Round signal light head with glossy red painted metal housing, black visor, red lens, lens exactly centered in the image, round lens diameter about 55% of the image width, lens UNLIT (dark glass but clearly colored), front view
+capraz-eu|1024x1024|yesil|Front view of a European railroad crossbuck sign: two crossed boards forming an X, white reflective boards with red borders, blank (no lettering), centered, filling 80% of the image
+capraz-us|1024x1024|yesil|Front view of an American style railroad crossbuck: two crossed white boards forming an X with thin black borders, blank (no lettering), centered, filling 80% of the image
+capraz-jp|1024x1024|yesil|Front view of a Japanese style railroad crossing X sign: two crossed boards forming an X with yellow and black diagonal hazard stripes, centered, filling 80% of the image
+capraz-mavi|1024x1024|yesil|Front view of two crossed boards forming an X, blue and white diagonal stripes, metal bolt in the center, centered, filling 80% of the image
+capraz-pembe|1024x1024|yesil|Front view of two crossed boards forming an X, pink and white diagonal stripes, centered, filling 80% of the image
+capraz-yesil|1024x1024|mor|Front view of two crossed boards forming an X, green and white diagonal stripes, centered, filling 80% of the image
+capraz-mor|1024x1024|yesil|Front view of two crossed boards forming an X, purple and white diagonal stripes, centered, filling 80% of the image
+capraz-turuncu|1024x1024|yesil|Front view of two crossed boards forming an X, orange and white diagonal stripes, centered, filling 80% of the image
+levha-yuvarlak|1024x1024|yesil|Front view of a round black metal backplate disc with a white reflective outer ring, plain, centered, filling 85% of the image
+levha-serit|1024x1024|yesil|Front view of a horizontal rectangular backboard (wider than tall) with yellow and black diagonal hazard stripes, rounded corners, centered
+levha-ok|1536x1024|mor|Front view of a black metal railroad direction indicator box with two big glowing yellow LED arrows pointing left and right, centered
+levha-ekran|1536x1024|yesil|Front view of a blank black LED matrix display panel in a grey metal frame, screen unlit and empty, centered
+levha-zil|1024x1024|yesil|Front view of a classic red painted metal railroad crossing bell (round dome gong) with a small mount, centered
+levha-hoparlor|1024x1024|yesil|Front view of a black cylindrical railroad crossing electronic warning speaker with a grille, centered
+levha-borazan|1024x1024|yesil|Front view of a grey metal horn loudspeaker (trumpet shaped PA horn), centered
+levha-ucgen|1024x1024|yesil|Front view of a triangular warning sign with a thick red border and a plain white center (blank, no symbol), centered
+levha-sekizgen|1024x1024|yesil|Front view of a blank red octagon sign with a white border, no lettering, centered
+levha-kutu|1024x1024|yesil|Front view of a grey metal railway control cabinet box with a small door and vents, centered
+kol-kirmizi|1536x1024|mor|A railroad crossing gate arm seen exactly from the side, perfectly horizontal and straight, long thin rectangular boom with alternating red and white diagonal stripes, small round red lamp near the tip, spanning almost the whole image width at vertical center, pivot bracket at the left end
+kol-sari|1536x1024|mor|A railroad crossing gate arm seen exactly from the side, perfectly horizontal and straight, long thin boom with alternating yellow and black diagonal stripes, small round red lamp near the tip, spanning almost the whole image width at vertical center, pivot bracket at the left end
+kol-mavi|1536x1024|mor|A gate arm seen exactly from the side, perfectly horizontal and straight, long thin boom with alternating blue and white diagonal stripes, small round lamp near the tip, spanning almost the whole image width at vertical center, pivot bracket at the left end
+kol-pembe|1536x1024|yesil|A gate arm seen exactly from the side, perfectly horizontal and straight, long thin boom with alternating pink and white diagonal stripes, small round lamp near the tip, spanning almost the whole image width at vertical center, pivot bracket at the left end
+kol-yesil|1536x1024|mor|A gate arm seen exactly from the side, perfectly horizontal and straight, long thin boom with alternating green and white diagonal stripes, small round lamp near the tip, spanning almost the whole image width at vertical center, pivot bracket at the left end
+kol-turuncu|1536x1024|mor|A gate arm seen exactly from the side, perfectly horizontal and straight, long thin boom with alternating orange and white diagonal stripes, small round lamp near the tip, spanning almost the whole image width at vertical center, pivot bracket at the left end
+mekanizma-gri|1024x1536|mor|Front view of a railroad crossing gate mechanism housing: tall grey metal box on a short post with a round counterweight, centered, standing upright
+direk-sari|1024x1536|mor|A single straight vertical cylindrical metal pole, front view, yellow and black diagonal hazard stripes, spanning the full image height, thin, centered
+direk-kirmizi|1024x1536|mor|A single straight vertical cylindrical metal pole, front view, red and white diagonal stripes, spanning the full image height, thin, centered
+direk-mavi|1024x1536|mor|A single straight vertical cylindrical metal pole, front view, blue and white diagonal stripes, spanning the full image height, thin, centered
+direk-gri|1024x1536|mor|A single straight vertical cylindrical galvanized grey metal pole, front view, spanning the full image height, thin, centered
+direk-beyaz|1024x1536|mor|A single straight vertical cylindrical metal pole, front view, white painted with black base band, spanning the full image height, thin, centered
+taban-beton|1024x1024|mor|Front view of a small concrete foundation block base for a signal pole, with bolts on top, centered
+nesne-karpuz|1024x1024|mor|A whole round watermelon, front view, centered, filling 85% of the image
+nesne-portakal|1024x1024|mor|A whole orange fruit with a small leaf, centered, filling 85% of the image
+nesne-elma|1024x1024|mor|A shiny red apple with stem and a small leaf, centered, filling 85% of the image
+nesne-limon|1024x1024|mor|A whole yellow lemon, centered, filling 85% of the image
+nesne-uzum|1024x1024|yesil|A bunch of purple grapes, centered, filling 85% of the image
+nesne-ananas|1024x1024|mor|A whole pineapple with crown leaves, centered, filling 90% of the image height
+nesne-cilek|1024x1024|mor|A big shiny strawberry with green leaves, centered, filling 85% of the image
+nesne-domates|1024x1024|mor|A big round red tomato with green stem, centered, filling 85% of the image
+nesne-balkabagi|1024x1024|mor|A round orange pumpkin with stem, centered, filling 85% of the image
+nesne-balon|1024x1024|yesil|A shiny red helium party balloon with a short string knot at the bottom, centered, filling 85% of the image
+nesne-saat|1024x1024|yesil|A classic red twin-bell alarm clock, front view, blank clock face with hands but no numbers, centered
+nesne-koni|1024x1024|yesil|An orange traffic cone with white reflective bands, centered
+nesne-hediye|1024x1024|yesil|A gift box wrapped in red paper with a big gold ribbon bow, centered
+nesne-fener|1024x1024|yesil|A vintage railway kerosene lantern, black metal with glass, centered
+nesne-top|1024x1024|yesil|A shiny red and white beach ball, centered, filling 85% of the image
+nesne-kek|1024x1024|yesil|A cupcake with pink frosting and a cherry on top, centered
+nesne-robot|1024x1024|yesil|A retro toy robot head made of silver tin with rivets and antennas, front view, centered
+nesne-yildiz|1024x1024|yesil|A glossy golden 3D five-pointed star, front view, centered
+nesne-donut|1024x1024|yesil|A donut with pink icing and colorful sprinkles, front view, centered
+nesne-ordek|1024x1024|yesil|A yellow rubber duck toy, front three-quarter view, centered
+nesne-caydanlik|1024x1024|yesil|A shiny red enamel teapot, side view, centered
+nesne-kaktus|1024x1024|mor|A round cactus in a terracotta pot, centered
+nesne-sut|1024x1024|yesil|A blank white and blue milk carton box, front view, no text, centered
+nesne-muz|1024x1024|mor|A bunch of three yellow bananas, centered
+vagon-shinkansen|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One modern white high-speed bullet train lead car with a long aerodynamic nose pointing left, blue stripe along the body
+vagon-shinkansen-orta|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One modern white high-speed bullet train middle car (flat ends, gangway connectors at both ends, no nose), blue stripe along the body, row of windows
+vagon-banliyo|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One silver stainless steel commuter train lead car with a flat cab front at the left end, orange stripe, several doors and windows
+vagon-banliyo-orta|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One silver stainless steel commuter train middle car (flat ends with gangway connectors), orange stripe, several doors and windows
+vagon-buhar|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One classic black steam locomotive facing left, red wheels, chimney at the left front, cab at the right
+vagon-komur|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One black coal tender car loaded with coal, red wheels
+vagon-ahsap|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One vintage maroon wooden passenger coach with gold trim and windows
+vagon-yuk|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One rusty red freight boxcar with a sliding door
+vagon-tanker|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One black cylindrical tank car
+vagon-konteyner|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One flat car carrying two blue and orange shipping containers (no logos)
+vagon-dizel|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One bright yellow diesel freight locomotive facing left, cab at the left end
+vagon-tramvay|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One cream and red vintage city tram streetcar with a pantograph
+vagon-gece|1536x1024|mor|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One deep blue night sleeper train car with gold stripes and windows
+vagon-oyuncak|1536x1024|yesil|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One wooden toy train engine painted bright red, yellow and blue, big round wheels, facing left
+vagon-oyuncak-orta|1536x1024|yesil|Exact side elevation (orthographic side view, no perspective), the vehicle spans the whole image width, wheels at the bottom, no rails, no ground. One wooden toy train wagon painted blue with yellow wheels, carrying colorful wooden blocks
+efekt-duman|1024x1024|mor|A single puffy round cartoon-realistic white smoke cloud puff, soft volumetric, centered
+efekt-toz|1024x1024|mor|A single round puff of tan brown dust cloud, soft volumetric, centered
+efekt-buhar|1024x1024|mor|A single billowing grey-white steam cloud from a locomotive, centered
+efekt-patlama|1024x1024|mor|A comic style yellow and orange starburst explosion flash, glossy 3D, centered
+efekt-yildizlar|1024x1024|mor|A small cluster of glossy golden 3D stars of different sizes, centered
+efekt-konfeti|1024x1024|yesil|A burst cluster of colorful glossy confetti pieces and streamers, centered
+efekt-kalp|1024x1024|yesil|A glossy red 3D heart, centered
+efekt-kivilcim|1024x1024|mor|A bright bundle of orange sparks and embers, centered
+ayakkabi-kirmizi|1024x1024|mor|A single red high-top sneaker seen exactly from the side, toe pointing right, centered
+ayakkabi-siyah|1024x1024|mor|A single black work boot seen exactly from the side, toe pointing right, centered
+ayakkabi-sari|1024x1024|mor|A single yellow rain boot seen exactly from the side, toe pointing right, centered

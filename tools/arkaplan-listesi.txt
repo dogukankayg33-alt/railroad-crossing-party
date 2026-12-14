@@ -1,0 +1,26 @@
+ray-cimen|Side view of a single railway track running perfectly horizontally across the frame at about 70% height, on a bright green mowed grass field, big lush green trees in the background, clear blue sky with a few white clouds, sunny summer day
+ray-col|Side view of a railway track with gravel ballast running horizontally across the frame at about 70% height through an orange sand desert, distant low dunes, deep clear blue sky
+ray-kar|Side view of a railway track running horizontally across the frame at about 70% height through a snowy field, soft snow, snowy pine forest in the background, pale winter sky
+ray-sakura|Side view of a railway track running horizontally across the frame at about 70% height beside a park with blooming pink cherry blossom trees, petals on the grass, spring blue sky
+ray-deniz|Side view of a railway track running horizontally across the frame at about 70% height along a seaside, calm turquoise sea and sandy beach behind it, summer sky
+ray-pirinc|Side view of a railway track running horizontally across the frame at about 70% height between green rice paddies in the Japanese countryside, forested hills behind, blue sky
+ray-sonbahar|Side view of a railway track running horizontally across the frame at about 70% height in front of an autumn forest with red, orange and yellow leaves, warm afternoon light
+ray-gunbatimi|Side view of a railway track running horizontally across the frame at about 70% height across a wide grass field at golden sunset, orange and purple sky, sun near the horizon
+ray-gece-sehir|Side view of a railway track running horizontally across the frame at about 70% height in front of a city skyline at night, lit office windows, dark blue night sky, wet reflective ground
+ray-yagmur|Side view of a railway track running horizontally across the frame at about 70% height through a green field on a rainy overcast day, dark grey clouds, wet grass, puddles
+ray-istasyon|Side view of a railway track running horizontally across the frame at about 75% height in front of a grand old red brick railway station building with a dome, modern glass skyscrapers behind it, clear blue sky, empty plaza
+ray-tepeler|Side view of a railway track running horizontally across the frame at about 72% height across rolling bright green hills, deep blue sky with thin wispy clouds
+persp-col|Ground-level view looking straight down a single railway track that runs from the bottom center of the frame to a vanishing point exactly in the center of the image, endless orange desert on both sides, deep blue sky, symmetric composition
+persp-cimen|Ground-level view looking straight down a single railway track that runs from the bottom center of the frame to a vanishing point exactly in the center of the image, green meadows on both sides, blue sky with white clouds, symmetric composition
+persp-kar|Ground-level view looking straight down a single railway track that runs from the bottom center of the frame to a vanishing point exactly in the center of the image, snowy landscape with pine trees, winter sky, symmetric composition
+persp-gece|Ground-level view looking straight down a single railway track that runs from the bottom center of the frame to a vanishing point exactly in the center of the image, at night under a starry sky with a big moon, dark fields, symmetric composition
+persp-tunel|Ground-level view looking straight down a single railway track that leads into a dark stone railway tunnel entrance in the exact center of the image, green mountainside around it, symmetric composition
+koridor|One-point perspective view down a long empty corridor with grey walls, many closed bright yellow doors on both sides, square ceiling lights, dark opening at the far end in the exact center, symmetric composition
+tiyatro|Empty theater seen from the stage: rows of orange-brown seats, balconies, warm lights, wooden stage floor in the foreground, no people
+sahil|Sandy beach dunes with tall beach grass in the foreground, sea and dramatic cumulus clouds behind, natural daylight, wide open sand area in the middle
+market|Empty bright supermarket aisle in one-point perspective, colorful shelves of unlabeled fruit and vegetables and plain boxes on both sides, glossy floor, symmetric composition
+oyuncak-oda|Low camera view of a bright kid's playroom floor, light wooden floor, plain pastel walls, a few plain wooden toy blocks at the edges, large empty floor space in the center, soft daylight
+su-alti|Underwater scene with sunbeams from the surface, sandy sea floor with coral and seaweed at the edges, clear blue water, open sandy area in the center
+uzay|Surface of the moon in the foreground, grey dusty ground with small craters, black space with stars and the blue Earth in the sky
+seker-diyari|Whimsical candy land landscape, hills of pastel pink and mint, giant lollipops and gumdrop trees at the edges, cotton candy clouds, open flat ground in the center, bright photoreal 3D render
+orman-yol|Wide forest clearing with tall green trees, soft sunbeams, grassy open ground in the center, calm morning light

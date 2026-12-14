@@ -1,0 +1,10 @@
+{"kisa":false,"parcalar":[
+ {"tip":"kosu","arkaplan":"persp-col","kadro":["kanka","halka","karpuz","dev"],"hedef":22,"seed":11},
+ {"tip":"sayim","arkaplan":"ray-cimen","kadro":["kanka"],"hedef":40,"seed":12},
+ {"tip":"yuruyus","arkaplan":"ray-sakura","kadro":["ding","gece","kroyts","limon"],"hedef":31,"seed":13},
+ {"tip":"delik","arkaplan":"ray-tepeler","kadro":["minik","kule","saat"],"hedef":15,"seed":14},
+ {"tip":"meyve","arkaplan":"market","kadro":["kanka"],"hedef":30,"seed":15},
+ {"tip":"sahne","arkaplan":"tiyatro","kadro":["gokkusagi","hoparlor","robot","balon","koni","vuvu"],"hedef":30,"seed":16},
+ {"tip":"birlesme","arkaplan":"ray-istasyon","kadro":["kanka","ding","kroyts","vuvu","gece"],"hedef":38,"seed":17},
+ {"tip":"tren","arkaplan":"ray-pirinc","kadro":["kanka","ding","kroyts"],"hedef":30,"seed":18}
+]}

@@ -1,0 +1,21 @@
+{
+  "name": "gecit-kanali",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gecit karakterleri YouTube kanali: Claude gunluk plani yazar, Chrome uzun video + Shorts cizer, YouTube a yuklenir.",
+  "scripts": {
+    "gunluk": "node src/gunluk.mjs",
+    "deneme": "node src/gunluk.mjs --yukleme-yok",
+    "yedek-deneme": "node src/gunluk.mjs --yukleme-yok --yedek-hikaye",
+    "test": "node tools/test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "puppeteer-core": "^24.43.1",
+    "webm-muxer": "^5.1.4"
+  }
+}

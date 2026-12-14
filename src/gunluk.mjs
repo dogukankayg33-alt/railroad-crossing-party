@@ -1,0 +1,107 @@
+// Günlük akış: plan yaz → uzun video + Shorts üret → YouTube'a yükle → geçmişe kaydet.
+// Bayraklar: --yukleme-yok  --yedek-hikaye  --bolum plan.json  --short-yok  --dakika N
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Anthropic from '@anthropic-ai/sdk';
+import { claudeHikaye } from './hikaye.mjs';
+import { yedekHikaye } from './yedek-hikaye.mjs';
+import { onar, uzunMeta, shortMeta } from './bolum.mjs';
+import { videoyaDok } from './render.mjs';
+import { youtubeYukle, youtubeHazir, kapakYukle } from './youtube.mjs';
+import { telegram } from './telegram.mjs';
+
+const kok = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+// basit .env yükleyici (yerel çalıştırma için; GitHub'da secrets kullanılır)
+const envYolu = path.join(kok, '.env');
+if (fs.existsSync(envYolu)) {
+  for (const satir of fs.readFileSync(envYolu, 'utf8').split(/\r?\n/)) {
+    const m = satir.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+
+const arg = process.argv.slice(2);
+const bayrak = b => arg.includes(b);
+const deger = b => { const i = arg.indexOf(b); return i >= 0 ? arg[i + 1] : null; };
+
+const uzunDakika = +(deger('--dakika') || process.env.UZUN_DAKIKA || 12);
+const parcaSayisi = Math.max(4, Math.round(uzunDakika * 60 / 40)); // ~40 sn'lik kısa, tempolu parçalar
+const shortSayisi = bayrak('--short-yok') ? 0 : +(process.env.SHORT_SAYISI || 1);
+
+const gecmisYolu = path.join(kok, 'data', 'gecmis.json');
+const gecmis = fs.existsSync(gecmisYolu) ? JSON.parse(fs.readFileSync(gecmisYolu, 'utf8')) : [];
+const bugun = new Date().toISOString().slice(0, 10);
+const cikti = path.join(kok, 'cikti');
+fs.mkdirSync(cikti, { recursive: true });
+
+async function planAl() {
+  if (deger('--bolum')) return { ham: JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')), kaynak: 'dosya' };
+  if (bayrak('--yedek-hikaye')) return { ham: yedekHikaye(Date.now(), parcaSayisi), kaynak: 'yedek' };
+  try {
+    console.log('Claude günün planını yazıyor…');
+    return { ham: await claudeHikaye(gecmis, parcaSayisi), kaynak: 'claude' };
+  } catch (e) {
+    const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message;
+    console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden);
+    await telegram(`⚠️ Geçit Kanalı: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`);
+    return { ham: yedekHikaye(Date.now(), parcaSayisi), kaynak: 'yedek' };
+  }
+}
+
+async function yukle(dosya, meta, kisa, kapak) {
+  const s = await youtubeYukle(dosya, meta, { kisa });
+  let not = '';
+  if (kapak) not = (await kapakYukle(s.id, kapak, s.jeton)) || '';
+  if (s.gizlilik !== s.istenen) not += ` YouTube videoyu "${s.gizlilik}" yaptı (istenen ${s.istenen}); API projesi denetimden geçene kadar yüklemeler gizli kalır.`;
+  console.log(`  yüklendi: ${s.url} [${s.gizlilik}] ${not}`);
+  return { ...s, not };
+}
+
+async function ana() {
+  const { ham, kaynak } = await planAl();
+  const ep = onar(ham, { parcaSayisi, uzunDakika, tarih: bugun });
+  console.log(`Plan (${kaynak}): ${ep.baslik_jp} / ${ep.baslik_en} — ${ep.uzun.parcalar.map(p => p.tip).join(', ')}`);
+  const ad = `${bugun}-${Date.now().toString(36)}`;
+  fs.writeFileSync(path.join(cikti, `${ad}.json`), JSON.stringify({ ham, ep }, null, 2));
+
+  console.log(`Uzun video üretiliyor (~${uzunDakika} dk)…`);
+  const uzunYol = path.join(cikti, `${ad}-uzun.webm`), kapakYol = path.join(cikti, `${ad}-kapak.jpg`);
+  const uz = await videoyaDok(ep.uzun, uzunYol, { kapakYolu: kapakYol });
+  console.log(`  hazır: ${uzunYol} (${(uz.sure / 60).toFixed(1)} dk, ${(uz.bayt / 1e6).toFixed(0)} MB)`);
+
+  const shortlar = [];
+  for (const [i, s] of ep.shortlar.slice(0, shortSayisi).entries()) {
+    console.log(`Short ${i + 1} üretiliyor: ${s.baslik_en}`);
+    const yol = path.join(cikti, `${ad}-short${i + 1}.webm`);
+    const r = await videoyaDok(s.ep, yol);
+    console.log(`  hazır: ${yol} (${r.sure.toFixed(1)} sn)`);
+    shortlar.push({ s, yol });
+  }
+
+  const kayit = { tarih: bugun, title: ep.baslik_en, baslik_jp: ep.baslik_jp, premise: ep.ozet, tipler: ep.uzun.parcalar.map(p => p.tip), kaynak, dakika: +(uz.sure / 60).toFixed(1) };
+  if (bayrak('--yukleme-yok')) { console.log('--yukleme-yok: YouTube atlandı.'); return; }
+  if (!youtubeHazir()) throw new Error('YouTube bilgileri tanımlı değil; yüklemesiz deneme için --yukleme-yok kullanın.');
+
+  console.log('YouTube’a yükleniyor…');
+  const u = await yukle(uzunYol, uzunMeta(ep), false, kapakYol);
+  kayit.youtube = u.id; kayit.gizlilik = u.gizlilik;
+  const mesaj = [`🚦 Yeni bölüm: ${ep.baslik_jp} / ${ep.baslik_en}`, u.url + (u.not ? `\n⚠️${u.not}` : '')];
+  kayit.shortlar = [];
+  for (const { s, yol } of shortlar) {
+    const r = await yukle(yol, shortMeta(s, ep), true);
+    kayit.shortlar.push(r.id);
+    mesaj.push(`Short: ${r.url}`);
+  }
+  gecmis.push(kayit);
+  fs.mkdirSync(path.dirname(gecmisYolu), { recursive: true });
+  fs.writeFileSync(gecmisYolu, JSON.stringify(gecmis, null, 2) + '\n');
+  await telegram(mesaj.join('\n'));
+}
+
+ana().catch(async e => {
+  console.error('HATA:', e.stack || e.message);
+  await telegram(`❌ Geçit Kanalı günlük video başarısız:\n${e.message}`);
+  process.exit(1);
+});
