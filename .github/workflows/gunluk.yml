@@ -38,7 +38,7 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
-          YT_GIZLILIK: ${{ vars.YT_GIZLILIK || 'private' }}
+          YT_GIZLILIK: ${{ vars.YT_GIZLILIK || 'public' }}
           UZUN_DAKIKA: ${{ inputs.dakika || vars.UZUN_DAKIKA || '12' }}
           SHORT_SAYISI: ${{ vars.SHORT_SAYISI || '1' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

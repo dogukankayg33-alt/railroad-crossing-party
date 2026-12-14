@@ -45,7 +45,9 @@ export function onar(ham, { parcaSayisi = 8, uzunDakika = 12, tarih = new Date()
   };
 }
 
-const SABIT_ETIKET = ['railroad crossing', 'railroad crossing animation', 'fumikiri', '踏切', '踏切アニメ', 'ふみきり', 'カンカン', 'train', 'trains for kids', 'level crossing'];
+const KANAL = 'Railroad Crossing Party';
+const ABONE = '🎉 New videos every day on ' + KANAL + ' — subscribe and join the party!';
+const SABIT_ETIKET = ['railroad crossing party', 'railroad crossing', 'railroad crossing cartoon', 'funny trains', 'traffic light cartoon', 'road signs for kids', 'railroad crossing animation', 'fumikiri', '踏切', '踏切アニメ', 'ふみきり', 'カンカン', 'train', 'trains for kids', 'level crossing'];
 function etiketKirp(list) { let n = 0; return [...new Set(list)].filter(t => (n += t.length + 3) < 480); }
 
 export function uzunMeta(ep) {
@@ -54,8 +56,8 @@ export function uzunMeta(ep) {
   const aciklama = [
     ep.aciklama, '',
     'Railroad crossing friends flash, ring and transform while the trains go by! 🚦🚃',
-    '踏切カンカンたちが光って、鳴って、変身します！', '',
-    '#踏切アニメ #railroadcrossing #fumikiri #踏切 #train #kidsvideo'
+    '踏切カンカンたちが光って、鳴って、変身します！', '', ABONE, '',
+    '#RailroadCrossingParty #踏切アニメ #railroadcrossing #fumikiri #踏切 #train #kidsvideo'
   ].join('\n').trim();
   return { baslik, aciklama, etiketler: etiketKirp([...ep.etiketler, ...SABIT_ETIKET]) };
 }
@@ -63,6 +65,6 @@ export function uzunMeta(ep) {
 export function shortMeta(s, ep) {
   let baslik = `${s.baslik_en} 🚦 #shorts #踏切`;
   if (baslik.length > 100) baslik = baslik.slice(0, 100);
-  const aciklama = [`${s.baslik_en} — full episode on the channel: ${ep.baslik_en}`, '', '#shorts #railroadcrossing #踏切アニメ #fumikiri'].join('\n');
+  const aciklama = [`${s.baslik_en} — full episode on the channel: ${ep.baslik_en}`, '', ABONE, '', '#shorts #RailroadCrossingParty #railroadcrossing #踏切アニメ #fumikiri'].join('\n');
   return { baslik, aciklama, etiketler: etiketKirp([...ep.etiketler, ...SABIT_ETIKET, 'shorts']) };
 }

@@ -45,7 +45,7 @@ async function planAl() {
   } catch (e) {
     const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message;
     console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden);
-    await telegram(`⚠️ Geçit Kanalı: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`);
+    await telegram(`⚠️ Railroad Crossing Party: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`);
     return { ham: yedekHikaye(Date.now(), parcaSayisi), kaynak: 'yedek' };
   }
 }
@@ -102,6 +102,6 @@ async function ana() {
 
 ana().catch(async e => {
   console.error('HATA:', e.stack || e.message);
-  await telegram(`❌ Geçit Kanalı günlük video başarısız:\n${e.message}`);
+  await telegram(`❌ Railroad Crossing Party günlük video başarısız:\n${e.message}`);
   process.exit(1);
 });
