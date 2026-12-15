@@ -109,7 +109,7 @@ function hikayeOnar(h, k, tohum, ilkOnceki = null) {
     sahneler.push(o); kadro = cekirdek;
   });
   if (!sahneler.length || sahneler.at(-1).olay !== 'final') sahneler.push(sahneOnar({ olay: 'final', kadro: kadro || [], arkaplan: null }, 99, hs, sahneler.at(-1)?.arkaplan));
-  return { tur: HIKAYE_IDLERI.includes(h?.tur) ? h.tur : null, ad: metin(h?.ad, 80), sahneler };
+  return { tur: HIKAYE_IDLERI.includes(h?.tur) ? h.tur : null, ad: metin(h?.ad, 80), ad_jp: metin(h?.ad_jp, 40), sahneler };
 }
 
 // ham: { baslik_jp, baslik_en, aciklama, etiketler, ozet, hikayeler:[{tur, ad, sahneler:[{olay,arkaplan,kadro,yeni?,arac?}]}], shortlar:[{baslik_en, hikaye}] }
@@ -122,6 +122,14 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
   const parcalar = hikayeler.flatMap(h => h.sahneler);
   // Short: bir hikâyenin ilk sahnesi + en hareketli 3 sahne + final (dikey, ~55 sn)
   const shortHam = (Array.isArray(b.shortlar) && b.shortlar.length ? b.shortlar : [{ hikaye: 0 }]).slice(0, 2);
+  // tek hikâye videosu (2-3 dk, 16:9): uzun videonun başlık hikâyesi (0) ve Short'un hikâyesi dışından seçilir
+  const shortIdx = shortHam.map(s => Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0)));
+  const aday = hikayeler.map((_, i) => i).filter(i => i !== 0 && !shortIdx.includes(i));
+  const hv = aday.length ? aday : hikayeler.map((_, i) => i).filter(i => !shortIdx.includes(i));
+  const hikayeVideolari = (hv.length ? hv : [0]).map(i => hikayeler[i]).map(h => ({
+    tur: h.tur, ad: h.ad || 'A Railroad Crossing Story!', ad_jp: h.ad_jp,
+    ep: { kisa: false, parcalar: h.sahneler.map(x => ({ ...x })) }
+  }));
   const shortlar = shortHam.map((s, i) => {
     const h = hikayeler[Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0))] || hikayeler[0];
     const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3 })[x.olay] || 1;
@@ -138,7 +146,8 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
     turler: hikayeler.map(h => h.tur).filter(Boolean),
     hikayeAdlari: hikayeler.map(h => h.ad).filter(Boolean),
     uzun: { kisa: false, parcalar },
-    shortlar
+    shortlar,
+    hikayeVideolari
   };
 }
 
@@ -188,7 +197,7 @@ export function yedekKurgu(seed = Date.now(), gecmis = [], hikayeSayisi = 4) {
       if (olay === 'binis') s.arac = sec(R, ARACLAR);
       return s;
     });
-    return { tur, ad: BASLIKLAR[tur]?.[1] || tur, sahneler };
+    return { tur, ad: BASLIKLAR[tur]?.[1] || tur, ad_jp: BASLIKLAR[tur]?.[0] || '', sahneler };
   });
   const [jp, en] = BASLIKLAR[hikayeler[0].tur] || ['踏切カンカン大冒険', 'Railroad Crossing Adventure!'];
   return {

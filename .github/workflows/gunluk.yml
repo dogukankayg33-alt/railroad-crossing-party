@@ -45,6 +45,7 @@ jobs:
           YT_GIZLILIK: ${{ vars.YT_GIZLILIK || 'public' }}
           UZUN_DAKIKA: ${{ inputs.dakika || vars.UZUN_DAKIKA || '12' }}
           SHORT_SAYISI: ${{ vars.SHORT_SAYISI || '1' }}
+          HIKAYE_VIDEO_SAYISI: ${{ vars.HIKAYE_VIDEO_SAYISI || '1' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           CHROME_PATH: /usr/bin/google-chrome

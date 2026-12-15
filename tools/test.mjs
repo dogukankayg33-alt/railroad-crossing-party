@@ -35,6 +35,7 @@ for (let s = 1; s <= 150; s++) {
   }
   kontrol(uzunMeta(ep).baslik.length <= 100 && shortMeta(ep.shortlar[0], ep).baslik.length <= 100, `seed ${s}: başlık çok uzun`);
   kontrol(ep.shortlar[0].ep.kisa === true && ep.shortlar[0].ep.parcalar.length >= 4 && ep.shortlar[0].ep.parcalar.length <= 6, `seed ${s}: short yapısı`);
+  { const h = ep.hikayeVideolari?.[0]; kontrol(h && h.ep.kisa === false && h.ep.parcalar.at(-1).olay === 'final' && h.ad && h.ep.parcalar[0].hseed !== ep.shortlar[0].ep.parcalar[0].hseed, `seed ${s}: hikâye videosu`); }
 }
 const bozuk = kurguOnar({ hikayeler: [{ tur: 'yok', sahneler: [{ olay: 'katil', arkaplan: 'yok', kadro: ['x'] }, { olay: 'kovala', arkaplan: 'mekan-ay' }, {}, { olay: 'hediye', yeni: 'kanka', kadro: ['kanka'] }] }] }, { hikayeSayisi: 2 });
 kontrol(bozuk.uzun.parcalar.at(-1).olay === 'final' && bozuk.uzun.parcalar.every(p => MEKAN_IDLERI.includes(p.arkaplan) && p.kadro.length >= 1) && bozuk.uzun.parcalar[1].arkaplan.startsWith('ray-') && bozuk.uzun.parcalar[0].olay === 'yuru', 'kurguOnar bozuk girdiyi düzeltemedi');

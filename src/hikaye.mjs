@@ -23,8 +23,8 @@ const SEMA = {
     etiketler: { type: 'array', items: { type: 'string' } }, ozet: { type: 'string' },
     hikayeler: {
       type: 'array', items: {
-        type: 'object', additionalProperties: false, required: ['tur', 'ad', 'sahneler'],
-        properties: { tur: { type: 'string', enum: HIKAYE_IDLERI }, ad: { type: 'string' }, sahneler: { type: 'array', items: SAHNE } }
+        type: 'object', additionalProperties: false, required: ['tur', 'ad', 'ad_jp', 'sahneler'],
+        properties: { tur: { type: 'string', enum: HIKAYE_IDLERI }, ad: { type: 'string' }, ad_jp: { type: 'string' }, sahneler: { type: 'array', items: SAHNE } }
       }
     },
     shortlar: {
@@ -67,7 +67,7 @@ Rules:
 - Each story: 11 to 14 scenes. First scene introduces the hero ("yuru" or "katil"). Last scene is "final". Never the same "olay" twice in a row; use at least 5 different events per story; include at least 2 gags (dusme, muz, delik, domino, kovala) and at least one surprise (portal, hediye, sekil, buyume, binis).
 - Places must follow the story logically (a road trip moves through road places, a portal leads to a strange world, a school day happens at school, playground, stadium…). Never repeat a place inside a story.
 - "kadro" grows: whoever joined ("yeni") is in "kadro" of the later scenes. Max 6 characters per scene. Mix classic crossings, real road signs (dur, ucgen, trafik, elmas, hiz, okkutu…) and funny object/fruit heads.
-- "ad": short English story name (only used in the description).
+- "ad": catchy English YouTube title for this single story under 55 characters, 0-1 emoji (each story is also uploaded as its own 2-3 minute video). "ad_jp": its Japanese 踏切アニメ-style title under 25 characters.
 - "shortlar": 2 items; "hikaye" = index of the most exciting story; English "baslik_en" under 50 characters that makes kids want to watch.
 - "baslik_jp": catchy Japanese title in the style of 踏切アニメ channels, under 30 characters. "baslik_en": catchy English title under 60 characters, 0-1 emoji, true to the content. Never use other brands' or franchises' names (no Sprunki, Incredibox, Minecraft, Poppy Playtime, etc.).
 - "aciklama": 2-3 English sentences for parents listing the stories. "etiketler": 6-10 English search phrases. "ozet": one line naming the stories' ideas (used to avoid repeats).`;

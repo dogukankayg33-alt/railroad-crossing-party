@@ -1,12 +1,12 @@
 // Günlük akış: plan yaz → uzun video + Shorts üret → YouTube'a yükle → geçmişe kaydet.
-// Bayraklar: --yukleme-yok  --yedek-hikaye  --bolum plan.json  --short-yok  --dakika N
+// Bayraklar: --yukleme-yok  --yedek-hikaye  --bolum plan.json  --short-yok  --hikaye-yok  --dakika N
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import { claudeHikaye } from './hikaye.mjs';
 import { yedekKurgu, kurguOnar } from './kurgu.mjs';
-import { uzunMeta, shortMeta } from './bolum.mjs';
+import { uzunMeta, shortMeta, hikayeMeta } from './bolum.mjs';
 import { videoyaDok } from './render.mjs';
 import { youtubeYukle, youtubeHazir, kapakYukle } from './youtube.mjs';
 import { telegram } from './telegram.mjs';
@@ -29,6 +29,7 @@ const deger = b => { const i = arg.indexOf(b); return i >= 0 ? arg[i + 1] : null
 const uzunDakika = +(deger('--dakika') || process.env.UZUN_DAKIKA || 12);
 const hikayeSayisi = Math.max(2, Math.round(uzunDakika * 60 / 150)); // her hikâye ~2-3 dk (referans kanalın en çok izlenen uzunluğu)
 const shortSayisi = bayrak('--short-yok') ? 0 : +(process.env.SHORT_SAYISI || 1);
+const hikayeVideoSayisi = bayrak('--hikaye-yok') ? 0 : +(process.env.HIKAYE_VIDEO_SAYISI || 1); // günde ayrıca yüklenen 2-3 dk'lık tek hikâye videosu
 
 const gecmisYolu = path.join(kok, 'data', 'gecmis.json');
 const gecmis = fs.existsSync(gecmisYolu) ? JSON.parse(fs.readFileSync(gecmisYolu, 'utf8')) : [];
@@ -78,6 +79,15 @@ async function ana() {
   const uz = await videoyaDok(ep.uzun, uzunYol, { kapakYolu: kapakYol });
   console.log(`  hazır: ${uzunYol} (${(uz.sure / 60).toFixed(1)} dk, ${(uz.bayt / 1e6).toFixed(0)} MB)`);
 
+  const hikayeler = [];
+  for (const [i, h] of (ep.hikayeVideolari || []).slice(0, hikayeVideoSayisi).entries()) {
+    console.log(`Hikâye videosu ${i + 1} üretiliyor: ${h.ad}`);
+    const yol = path.join(cikti, `${ad}-hikaye${i + 1}.webm`), kp = path.join(cikti, `${ad}-hikaye${i + 1}.jpg`);
+    const r = await videoyaDok(h.ep, yol, { kapakYolu: kp });
+    console.log(`  hazır: ${yol} (${(r.sure / 60).toFixed(1)} dk)`);
+    hikayeler.push({ h, yol, kp });
+  }
+
   const shortlar = [];
   for (const [i, s] of ep.shortlar.slice(0, shortSayisi).entries()) {
     console.log(`Short ${i + 1} üretiliyor: ${s.baslik_en}`);
@@ -95,6 +105,12 @@ async function ana() {
   const u = await yukle(uzunYol, uzunMeta(ep), false, kapakYol);
   kayit.youtube = u.id; kayit.gizlilik = u.gizlilik;
   const mesaj = [`🚦 Yeni bölüm: ${ep.baslik_jp} / ${ep.baslik_en}`, u.url + (u.not ? `\n⚠️${u.not}` : '')];
+  kayit.hikayeVideolari = [];
+  for (const { h, yol, kp } of hikayeler) {
+    const r = await yukle(yol, hikayeMeta(h, ep), false, kp);
+    kayit.hikayeVideolari.push(r.id);
+    mesaj.push(`Hikâye: ${r.url}`);
+  }
   kayit.shortlar = [];
   for (const { s, yol } of shortlar) {
     const r = await yukle(yol, shortMeta(s, ep), true);
