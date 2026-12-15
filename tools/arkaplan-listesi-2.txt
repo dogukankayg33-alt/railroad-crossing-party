@@ -1,0 +1,40 @@
+mekan-kapi|Front of an old European brick building with a big wooden arched door, cobblestone sidewalk in the foreground taking the bottom fifth of the frame
+mekan-kopru|An old stone arch bridge in a green park with lush trees, a flat paved path in the foreground taking the bottom fifth of the frame
+mekan-asansor|A clean modern elevator hall with three closed metal elevator doors, polished floor in the foreground taking the bottom fifth of the frame
+mekan-ev|A cozy Japanese house entrance with sliding wooden door and potted plants, flat stone pavement in the foreground taking the bottom fifth of the frame
+mekan-peron-deniz|A small open-air seaside train station platform with a wooden roof shelter, the calm blue sea behind it, flat concrete platform in the foreground taking the bottom fifth of the frame
+mekan-vagon-ici|Inside a clean empty commuter train car, seats along the sides, windows with bright daylight, flat floor in the foreground taking the bottom fifth of the frame
+mekan-fuji|A snow-capped volcanic mountain reflected in a calm lake at sunrise, golden grass shore in the foreground taking the bottom fifth of the frame
+mekan-okul|A Japanese elementary school front gate with a concrete wall and green trees, flat paved ground in the foreground taking the bottom fifth of the frame
+mekan-avm-merdiven|A wide bright shopping mall atrium with a big staircase in the middle, shiny tiled floor in the foreground taking the bottom fifth of the frame
+mekan-benzinlik|A clean modern gas station with a white canopy under a blue sky, flat asphalt in the foreground taking the bottom fifth of the frame
+mekan-tapinak|A bright orange Japanese shrine gate and temple building with stone steps, flat stone plaza in the foreground taking the bottom fifth of the frame
+mekan-neon|A narrow Tokyo-style city street at dusk glowing with colorful neon lights, flat wet asphalt road in the foreground taking the bottom fifth of the frame
+mekan-yaya-gecidi|A wide city avenue with tall buildings and a striped zebra crosswalk in the foreground taking the bottom fifth of the frame, daytime
+mekan-kutuphane|Inside a big quiet library with tall wooden bookshelves and warm light, flat wooden floor in the foreground taking the bottom fifth of the frame
+mekan-oyun-parki|A colorful children's playground with slides and swings in a sunny park, flat rubber ground in the foreground taking the bottom fifth of the frame
+mekan-ciftlik|A red wooden farm barn with hay bales and a green meadow, flat dirt path in the foreground taking the bottom fifth of the frame
+mekan-liman|A sunny harbor with colorful fishing boats and blue water, flat wooden pier in the foreground taking the bottom fifth of the frame
+mekan-havalimani|A bright airport terminal hall with huge windows showing the runway, shiny floor in the foreground taking the bottom fifth of the frame
+mekan-lunapark|An amusement park with a big ferris wheel and colorful rides on a sunny day, flat paved plaza in the foreground taking the bottom fifth of the frame
+mekan-kale|A fairy-tale stone castle on a green hill under a blue sky, flat gravel path in the foreground taking the bottom fifth of the frame
+mekan-sakura-sokak|A quiet street lined with pink cherry blossom trees in full bloom, flat sidewalk with petals in the foreground taking the bottom fifth of the frame
+mekan-yagmurlu|A city street on a rainy day with puddles and reflections, gray clouds, flat wet sidewalk in the foreground taking the bottom fifth of the frame
+mekan-sonbahar|An autumn park with red and orange maple trees and fallen leaves, flat path in the foreground taking the bottom fifth of the frame
+mekan-deniz-feneri|A white and red lighthouse on rocky coast with blue sea, flat grassy cliff in the foreground taking the bottom fifth of the frame
+mekan-kayak|A sunny snowy ski slope with pine trees and mountains, flat packed snow in the foreground taking the bottom fifth of the frame
+mekan-volkan|A tropical island with a smoking volcano in the distance and palm trees, flat black sand beach in the foreground taking the bottom fifth of the frame
+mekan-orman|A deep green jungle with giant leaves, vines and sun rays, flat mossy ground in the foreground taking the bottom fifth of the frame
+mekan-buz-magara|A glowing blue ice cave with icicles, flat icy floor in the foreground taking the bottom fifth of the frame
+mekan-ay|The gray cratered surface of the moon with the Earth rising in the black starry sky, flat moon dust ground in the foreground taking the bottom fifth of the frame
+mekan-stadyum|An empty football stadium with green pitch and colorful stands on a sunny day, flat grass in the foreground taking the bottom fifth of the frame
+mekan-konser|A big empty concert stage with colorful spotlights and speakers, flat stage floor in the foreground taking the bottom fifth of the frame
+mekan-supermarket|A bright supermarket with fruit and vegetable shelves on both sides, shiny floor in the foreground taking the bottom fifth of the frame
+mekan-hastane|A clean bright hospital corridor entrance with big glass doors, shiny floor in the foreground taking the bottom fifth of the frame
+mekan-itfaiye|A fire station building with big open red garage doors, flat concrete driveway in the foreground taking the bottom fifth of the frame
+mekan-col-vaha|A desert oasis with palm trees and a small blue pond among golden sand dunes, flat sand in the foreground taking the bottom fifth of the frame
+mekan-gokdelen|Looking straight up between tall glass skyscrapers into a bright blue sky with a few clouds, worm's-eye view, the bottom fifth of the frame is the top of a flat rooftop edge
+mekan-bulut|Above the clouds, fluffy white cloud tops like a floor in the foreground taking the bottom fifth of the frame, bright blue sky and sun
+mekan-cicek-tarla|A huge field of colorful tulips in rows with a windmill in the distance, flat grassy path in the foreground taking the bottom fifth of the frame
+mekan-muze|Inside a natural history museum hall with a big dinosaur skeleton, shiny floor in the foreground taking the bottom fifth of the frame
+mekan-kazi|An archaeological dig site with sand layers, wooden tools and a blue sky, flat sandy ground in the foreground taking the bottom fifth of the frame

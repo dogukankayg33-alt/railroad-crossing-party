@@ -27,61 +27,62 @@ const CSPR={jp:'capraz-jp',kirmizi:'capraz-eu',beyaz:'capraz-us',mavi:'capraz-ma
 const DSPR={sari:'direk-sari',kirmizi:'direk-kirmizi',mavi:'direk-mavi',beyaz:'direk-beyaz'};
 const KSPR={kirmizi:'kol-kirmizi',sari:'kol-sari',mavi:'kol-mavi',pembe:'kol-pembe',yesil:'kol-yesil',turuncu:'kol-turuncu',beyaz:'kol-kirmizi',mor:'kol-pembe'};
 const PRESET={
- kanka:{gov:'jp',bas:'cift',capraz:'jp',serit:'sari',lamba:'kirmizi',ses:'kankan',kol:1},
- vuvu:{ust:'borazan',bas:'kutu',capraz:null,serit:'beyaz',lamba:'amber',ses:'yodel',kol:1},
+ kanka:{gov:'jp',bas:'cift',capraz:'jp',serit:'sari',lamba:'kirmizi',ses:'kankan',adim:'tik',kol:1},
+ vuvu:{ust:'borazan',bas:'kutu',capraz:null,serit:'beyaz',lamba:'amber',ses:'ingiliz',adim:'tik',kol:1},
  ding:{gov:'us',ust:'zil',bas:'cift',capraz:'beyaz',serit:'beyaz',lamba:'kirmizi',ses:'ding',kol:1},
- kroyts:{gov:'eu',ust:'hoparlor',bas:'tek',capraz:'kirmizi',serit:'kirmizi',lamba:'kirmizi',ses:'bip',kol:0},
+ kroyts:{gov:'eu',ust:'hoparlor',bas:'tek',capraz:'kirmizi',serit:'kirmizi',lamba:'kirmizi',ses:'alman',adim:'step',kol:0},
  gokkusagi:{bas:'halka',halkaN:10,serit:'pembe',lamba:'kirmizi',gokkusagi:true,ses:'cin',kol:1},
- dev:{gov:'jp',ust:'serit',bas:'izgara',izg:[3,4],capraz:'jp',serit:'sari',lamba:'kirmizi',ses:'dong',boy:1.2,kol:2},
- minik:{bas:'tek',capraz:'pembe',serit:'pembe',lamba:'pembe',ses:'tiz',boy:.72,kol:0},
+ dev:{gov:'jp',ust:'serit',bas:'izgara',izg:[3,4],capraz:'jp',serit:'sari',lamba:'kirmizi',ses:'dong',adim:'lastik',boy:1.2,kol:2},
+ minik:{bas:'tek',capraz:'pembe',serit:'pembe',lamba:'pembe',ses:'tiz',adim:'gicirt',boy:.72,kol:0},
  halka:{gov:'krom',bas:'halka',halkaN:12,serit:'kirmizi',lamba:'kirmizi',ses:'vuvu',kol:1},
  kule:{gov:'jp',bas:'kule',kat:4,capraz:'jp',serit:'sari',lamba:'kirmizi',ses:'kankan',perde:1.25,boy:1.12,kol:1},
  gece:{ust:'zil',bas:'cift',capraz:'mavi',serit:'mavi',lamba:'mavi',ses:'cin',perde:.8,kol:1},
- karpuz:{bas:'nesne',nesne:'karpuz',serit:'yesil',lamba:'kirmizi',ses:'boop',capraz:'kirmizi'},
+ karpuz:{bas:'nesne',nesne:'karpuz',serit:'yesil',lamba:'kirmizi',ses:'boop',adim:'boing',capraz:'kirmizi'},
  portakal:{bas:'nesne',nesne:'portakal',serit:'turuncu',lamba:'kirmizi',ses:'tiz'},
  elma:{gov:'kirmizi',bas:'nesne',nesne:'elma',serit:'kirmizi',lamba:'kirmizi',ses:'boop',perde:1.2},
  limon:{bas:'nesne',nesne:'limon',serit:'sari',lamba:'kirmizi',ses:'bip',perde:1.3,capraz:'jp'},
  uzum:{bas:'nesne',nesne:'uzum',serit:'mor',lamba:'pembe',ses:'cin',perde:1.1},
- balon:{bas:'nesne',nesne:'balon',serit:'beyaz',lamba:'kirmizi',ses:'kus'},
+ balon:{bas:'nesne',nesne:'balon',serit:'beyaz',lamba:'kirmizi',ses:'duduk',adim:'baloncuk'},
  hoparlor:{bas:'nesne',nesne:'hoparlor',serit:'beyaz',lamba:'mor',ses:'buzz',capraz:'beyaz'},
- saat:{gov:'pirinc',bas:'nesne',nesne:'saat',serit:'kirmizi',lamba:'kirmizi',ses:'ding',perde:1.4},
- koni:{ust:'ucgen',bas:'nesne',nesne:'koni',serit:'turuncu',lamba:'kirmizi',ses:'kankan',perde:1.1},
- hediye:{bas:'nesne',nesne:'hediye',serit:'pembe',lamba:'kirmizi',ses:'cin'},
- fener:{bas:'nesne',nesne:'fener',serit:'beyaz',lamba:'amber',ses:'dong',perde:1.3},
- top:{bas:'nesne',nesne:'top',serit:'mavi',lamba:'kirmizi',ses:'boop',perde:.9},
- kek:{bas:'nesne',nesne:'kek',serit:'pembe',lamba:'kirmizi',ses:'tiz',perde:.9},
- robot:{gov:'led',bas:'kutu',serit:'beyaz',lamba:'mavi',ses:'robot',kol:2},
- ananas:{bas:'nesne',nesne:'ananas',serit:'sari',lamba:'kirmizi',ses:'tiz',perde:1.15,capraz:'jp'},
- cilek:{bas:'nesne',nesne:'cilek',serit:'kirmizi',lamba:'pembe',ses:'cin',perde:1.2},
+ saat:{gov:'pirinc',bas:'nesne',nesne:'saat',serit:'kirmizi',lamba:'kirmizi',ses:'ding',adim:'ksilofon',perde:1.4},
+ koni:{ust:'ucgen',bas:'nesne',nesne:'koni',serit:'turuncu',lamba:'kirmizi',ses:'kankan',adim:'gicirt',perde:1.1},
+ hediye:{bas:'nesne',nesne:'hediye',serit:'pembe',lamba:'kirmizi',ses:'ksilofon',adim:'ksilofon'},
+ fener:{bas:'nesne',nesne:'fener',serit:'beyaz',lamba:'amber',ses:'gong',adim:'lastik',perde:1.3},
+ top:{bas:'nesne',nesne:'top',serit:'mavi',lamba:'kirmizi',ses:'kazoo',adim:'boing',perde:.9},
+ kek:{bas:'nesne',nesne:'kek',serit:'pembe',lamba:'kirmizi',ses:'ksilofon',adim:'baloncuk',perde:.9},
+ robot:{gov:'led',bas:'kutu',serit:'beyaz',lamba:'mavi',ses:'robot',adim:'vik',kol:2},
+ ananas:{bas:'nesne',nesne:'ananas',serit:'sari',lamba:'kirmizi',ses:'tiz',adim:'kazoo',perde:1.15,capraz:'jp'},
+ cilek:{bas:'nesne',nesne:'cilek',serit:'kirmizi',lamba:'pembe',ses:'cin',adim:'baloncuk',perde:1.2},
  domates:{bas:'nesne',nesne:'domates',serit:'kirmizi',lamba:'kirmizi',ses:'boop',capraz:'kirmizi'},
  balkabagi:{bas:'nesne',nesne:'balkabagi',serit:'turuncu',lamba:'amber',ses:'dong',perde:.85,boy:1.1},
- donut:{bas:'nesne',nesne:'donut',serit:'pembe',lamba:'pembe',ses:'kus'},
- ordek:{bas:'nesne',nesne:'ordek',serit:'sari',lamba:'kirmizi',ses:'boop',perde:1.3,boy:.85},
- kaktus:{bas:'nesne',nesne:'kaktus',serit:'yesil',lamba:'kirmizi',ses:'bip',capraz:'yesil'},
- caydanlik:{bas:'nesne',nesne:'caydanlik',serit:'kirmizi',lamba:'amber',ses:'vuvu',perde:1.1},
- sut:{bas:'nesne',nesne:'sut',serit:'mavi',lamba:'mavi',ses:'ding',capraz:'mavi'},
- muz:{bas:'nesne',nesne:'muz',serit:'sari',lamba:'kirmizi',ses:'yodel',perde:1.1},
- dur:{bas:'nesne',nesne:'dur',serit:'beyaz',lamba:'kirmizi',ses:'buzz',gov:'eu',ayk:'siyah'},
- ucgen:{bas:'nesne',nesne:'ucgen',serit:'kirmizi',lamba:'kirmizi',ses:'yodel',gov:'kirmizi'},
+ donut:{bas:'nesne',nesne:'donut',serit:'pembe',lamba:'pembe',ses:'damla',adim:'boing'},
+ ordek:{bas:'nesne',nesne:'ordek',serit:'sari',lamba:'kirmizi',ses:'ordek',adim:'ordek',perde:1.3,boy:.85},
+ kaktus:{bas:'nesne',nesne:'kaktus',serit:'yesil',lamba:'kirmizi',ses:'damla',adim:'vik',capraz:'yesil'},
+ caydanlik:{bas:'nesne',nesne:'caydanlik',serit:'kirmizi',lamba:'amber',ses:'duduk',adim:'gicirt',perde:1.1},
+ sut:{bas:'nesne',nesne:'sut',serit:'mavi',lamba:'mavi',ses:'damla',adim:'baloncuk',capraz:'mavi'},
+ muz:{bas:'nesne',nesne:'muz',serit:'sari',lamba:'kirmizi',ses:'kazoo',adim:'palyaco',perde:1.1},
+ dur:{bas:'nesne',nesne:'dur',serit:'beyaz',lamba:'kirmizi',ses:'buzz',adim:'step',gov:'eu',ayk:'siyah'},
+ ucgen:{bas:'nesne',nesne:'ucgen',serit:'kirmizi',lamba:'kirmizi',ses:'yodel',adim:'palyaco',gov:'kirmizi'},
  disk:{bas:'nesne',nesne:'disk',serit:'sari',lamba:'amber',ses:'ding',ust:'zil'},
  trenucgen:{bas:'nesne',nesne:'trenucgen',serit:'kirmizi',lamba:'kirmizi',ses:'kankan',gov:'jp',capraz:'kirmizi'},
  bariyerucgen:{bas:'nesne',nesne:'bariyerucgen',serit:'beyaz',lamba:'kirmizi',ses:'bip',gov:'us'},
- elmas:{bas:'nesne',nesne:'elmas',serit:'sari',lamba:'kirmizi',ses:'tiz',gov:'led'},
- girilmez:{bas:'nesne',nesne:'girilmez',serit:'kirmizi',lamba:'beyaz',ses:'robot'},
- mavikare:{bas:'nesne',nesne:'mavikare',serit:'mavi',lamba:'mavi',ses:'cin'},
- hiz:{bas:'nesne',nesne:'hiz',serit:'beyaz',lamba:'kirmizi',ses:'bip',gov:'krom',ust:'borazan'},
- isci:{bas:'nesne',nesne:'isci',serit:'turuncu',lamba:'amber',ses:'buzz',ust:'serit'},
+ elmas:{bas:'nesne',nesne:'elmas',serit:'sari',lamba:'kirmizi',ses:'mekanik',adim:'palyaco',gov:'led'},
+ girilmez:{bas:'nesne',nesne:'girilmez',serit:'kirmizi',lamba:'beyaz',ses:'siren',adim:'tik'},
+ mavikare:{bas:'nesne',nesne:'mavikare',serit:'mavi',lamba:'mavi',ses:'kore',adim:'tik'},
+ hiz:{bas:'nesne',nesne:'hiz',serit:'beyaz',lamba:'kirmizi',ses:'kore',adim:'step',gov:'krom',ust:'borazan'},
+ isci:{bas:'nesne',nesne:'isci',serit:'turuncu',lamba:'amber',ses:'mekanik',adim:'step',ust:'serit'},
  maviok:{bas:'nesne',nesne:'maviok',serit:'mavi',lamba:'beyaz',ses:'kus'},
- trafik:{bas:'nesne',nesne:'trafik',serit:'beyaz',lamba:'kirmizi',ses:'bip',boy:1.08},
- yaya:{bas:'nesne',nesne:'yaya',serit:'beyaz',lamba:'kirmizi',ses:'tiz',boy:.9},
- kamera:{bas:'nesne',nesne:'kamera',serit:'beyaz',lamba:'kirmizi',ses:'robot',gov:'led'},
- dolap:{bas:'nesne',nesne:'dolap',serit:'beyaz',lamba:'amber',ses:'dong',boy:1.1,ust:'hoparlor'},
- okkutu:{bas:'nesne',nesne:'okkutu',serit:'sari',lamba:'kirmizi',ses:'kankan',gov:'us',capraz:'jp'},
+ trafik:{bas:'nesne',nesne:'trafik',serit:'beyaz',lamba:'kirmizi',ses:'bip',adim:'ksilofon',boy:1.08},
+ yaya:{bas:'nesne',nesne:'yaya',serit:'beyaz',lamba:'kirmizi',ses:'fransiz',adim:'gicirt',boy:.9},
+ kamera:{bas:'nesne',nesne:'kamera',serit:'beyaz',lamba:'kirmizi',ses:'robot',adim:'vik',gov:'led'},
+ dolap:{bas:'nesne',nesne:'dolap',serit:'beyaz',lamba:'amber',ses:'rus',adim:'lastik',boy:1.1,ust:'hoparlor'},
+ okkutu:{bas:'nesne',nesne:'okkutu',serit:'sari',lamba:'kirmizi',ses:'kankan',adim:'tik',gov:'us',capraz:'jp'},
  yildiz:{bas:'nesne',nesne:'yildiz',serit:'sari',lamba:'kirmizi',ses:'cin',perde:1.4,capraz:'jp'}
 };
 const NESNELER=['karpuz','portakal','elma','limon','uzum','balon','hoparlor','saat','koni','hediye','fener','top','kek','yildiz','ananas','cilek','domates','balkabagi','donut','ordek','kaktus','caydanlik','sut','muz','robot','dur','ucgen','disk','trenucgen','elmas','hiz','isci','trafik','okkutu','dolap'];
 const MEYVELER=['karpuz','portakal','elma','limon','uzum','kek','top','balon','ananas','cilek','domates','balkabagi','donut','muz'];
-const SESLER=['kankan','ding','bip','yodel','vuvu','cin','dong','tiz','buzz','boop','robot','kus'];
+const SESLER=['kankan','ding','bip','yodel','vuvu','cin','dong','tiz','buzz','boop','robot','kus','abd','ingiliz','alman','fransiz','kore','rus','mekanik','ksilofon','kazoo','duduk','siren','ordek','damla','gong'];
+const ADIMLAR=['gicirt','boing','palyaco','baloncuk','ksilofon','ordek','vik','step','lastik','kazoo','tik'];
 // arka planlar: tip yatay (yan görünüş, ray y oranı), persp (kaçış noktası), sahne (zemin y oranı)
 const BGS={
  'ray-cimen':{tip:'yatay',ray:0.67},'ray-col':{tip:'yatay',ray:0.645},'ray-kar':{tip:'yatay',ray:0.62},'ray-sakura':{tip:'yatay',ray:0.6},
@@ -492,7 +493,21 @@ function sesKur(ac){
   buzz:{per:.6,vur:(t,p,v,o)=>ton(t,180*p,.32,v*.2,o,'sawtooth')},
   boop:{per:.42,vur:(t,p,v,o)=>ton(t,900*p,.2,v*.4,o,'sine',380*p)},
   robot:{per:.13,vur:(t,p,v,o,i)=>ton(t,[523,659,784,1046,880][(i*7)%5]*p,.09,v*.12,o,'square')},
-  kus:{per:.5,vur:(t,p,v,o)=>{ton(t,2200*p,.07,v*.25,o,'sine',3200*p);ton(t+.1,2400*p,.08,v*.25,o,'sine',3400*p)}}
+  kus:{per:.5,vur:(t,p,v,o)=>{ton(t,2200*p,.07,v*.25,o,'sine',3200*p);ton(t+.1,2400*p,.08,v*.25,o,'sine',3400*p)}},
+  abd:{per:.55,vur:(t,p,v,o)=>can(t,1390*p,v*.42,.55,o,[[1,1],[2.02,.35],[3.1,.22],[4.7,.1]])},
+  ingiliz:{per:.62,vur:(t,p,v,o)=>{ton(t,560*p,.3,v*.14,o,'sawtooth',1120*p);ton(t+.31,1120*p,.3,v*.14,o,'sawtooth',560*p)}},
+  alman:{per:.09,vur:(t,p,v,o,i)=>can(t,(i%2?2050:1980)*p,v*.22,.12,o,[[1,1],[2.7,.2]])},
+  fransiz:{per:.75,vur:(t,p,v,o)=>{for(let j=0;j<6;j++)can(t+j*.05,1020*p,v*.2*(1-j*.12),.3,o,[[1,1],[2.4,.3]])}},
+  kore:{per:.7,vur:(t,p,v,o)=>{ton(t,1318*p,.16,v*.2,o,'triangle');ton(t+.22,1046*p,.2,v*.2,o,'triangle')}},
+  rus:{per:.8,vur:(t,p,v,o)=>can(t,420*p,v*.6,.9,o,[[1,1],[2.3,.5],[3.6,.3],[5.1,.15]])},
+  mekanik:{per:.07,vur:(t,p,v,o,i)=>{can(t,(880+(i*37)%90)*p,v*.18,.1,o,[[1,1],[2.6,.3]]);if(i%3===0)gur(t,.03,v*.06,o,{f:3000,q:2})}},
+  ksilofon:{per:.9,vur:(t,p,v,o)=>[0,2,4,7,9,12].forEach((s,j)=>can(t+j*.09,784*p*2**(s/12),v*.26,.35,o,[[1,1],[3.9,.25],[9.2,.06]]))},
+  kazoo:{per:.55,vur:(t,p,v,o)=>{const os=ac.createOscillator();os.type='sawtooth';os.frequency.setValueAtTime(330*p,t);os.frequency.linearRampToValueAtTime(440*p,t+.12);os.frequency.linearRampToValueAtTime(390*p,t+.4);const vb=ac.createOscillator();vb.frequency.value=7;const vg=ac.createGain();vg.gain.value=14;vb.connect(vg);vg.connect(os.frequency);const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=1.6;const gg=ac.createGain();gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v*.5,t+.03);gg.gain.setValueAtTime(v*.5,t+.36);gg.gain.linearRampToValueAtTime(0,t+.44);os.connect(bp);bp.connect(gg);gg.connect(o);os.start(t);vb.start(t);os.stop(t+.46);vb.stop(t+.46)}},
+  duduk:{per:.8,vur:(t,p,v,o)=>{ton(t,700*p,.35,v*.3,o,'sine',1900*p);ton(t+.38,1900*p,.35,v*.3,o,'sine',700*p)}},
+  siren:{per:1.2,vur:(t,p,v,o)=>{ton(t,650*p,.6,v*.16,o,'triangle',1300*p);ton(t+.6,1300*p,.6,v*.16,o,'triangle',650*p)}},
+  ordek:{per:.45,vur:(t,p,v,o)=>{gur(t,.16,v*.3,o,{f:1400*p,f2:900*p,q:6});ton(t,600*p,.15,v*.12,o,'sawtooth',420*p)}},
+  damla:{per:.38,vur:(t,p,v,o)=>ton(t,500*p,.12,v*.4,o,'sine',1500*p)},
+  gong:{per:1.6,vur:(t,p,v,o)=>can(t,196*p,v*.7,2.6,o,[[1,1],[1.48,.5],[2.1,.4],[2.9,.25],[4.4,.1]])}
  };
  const midi=n=>440*2**((n-69)/12);
  function muzik(e,o){const bpm=e.bpm||120,b=60/bpm,R=RNG(e.seed||1),key=55+Math.floor(R()*7),PROG=[[0,4,7],[7,11,14],[9,12,16],[5,9,12]],ord=[0,1,2,1,0,2,1,2].map(x=>(x+Math.floor(R()*3))%3),mod=R()<.5;
@@ -504,7 +519,19 @@ function sesKur(ac){
   case'zil':{const zo=ZORN[e.ses];if(zo&&OB[zo[0]]){const r0=zo[1]*(e.p||1);const x=orn(zo[0],t,v*.9,o,{rate:r0,d:e.d,dongu:true,fo:.12});if(x&&e.yak){x.gg.gain.cancelScheduledValues(t);x.gg.gain.setValueAtTime(x.k*.08,t);x.gg.gain.linearRampToValueAtTime(x.k,e.yak);x.gg.gain.linearRampToValueAtTime(0,Math.min(t+e.d,e.yak+.45));x.src.playbackRate.setValueAtTime(r0,t);x.src.playbackRate.linearRampToValueAtTime(r0*1.05,e.yak);x.src.playbackRate.linearRampToValueAtTime(r0*.9,e.yak+.3)}break}const Z=ZIL[e.ses]||ZIL.kankan;let i=0;for(let tt=t;tt<t+e.d;tt+=Z.per/(e.hiz||1),i++){let vv=v,p=e.p||1;if(e.yak){if(tt<e.yak){const q=clamp((tt-t)/(e.yak-t),0,1);vv*=.1+.9*q*q;p*=1+.05*q}else{vv*=Math.max(0,1-(tt-e.yak)*2.2);p*=.92}}if(vv>.01)Z.vur(tt,p,vv,o,i)}break}
   case'muzik':{const gg=ac.createGain(),base=v*.55;gg.gain.setValueAtTime(base,t);for(const[a,b]of(e.duck||[])){if(b<t||a>t+e.d)continue;gg.gain.setValueAtTime(base,Math.max(t,a-.15));gg.gain.linearRampToValueAtTime(base*.45,Math.max(t+.001,a));gg.gain.setValueAtTime(base*.45,Math.max(t+.002,b));gg.gain.linearRampToValueAtTime(base,b+.4)}gg.connect(o);
    if(MB.length){const m=MB[(e.seed>>>0)%MB.length],src=ac.createBufferSource();src.buffer=m.b;src.loop=true;const fg=ac.createGain(),k=m.n*1.5;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(k,t+.6);fg.gain.setValueAtTime(k,Math.max(t+.6,t+e.d-.9));fg.gain.linearRampToValueAtTime(0,t+e.d);src.connect(fg);fg.connect(gg);src.start(t,(((e.seed||1)*7.31)%1)*Math.max(0,m.b.duration-30));src.stop(t+e.d+.05)}else muzik(e,gg);break}
-  case'adim':for(let tt=t;tt<t+e.d;tt+=1/(e.hiz||3))gur(tt,.05,v*.35,o,{tip:'bandpass',f:900,q:1.5});break;
+  case'adim':{const tur=e.tur;let j=0;for(let tt=t;tt<t+e.d;tt+=1/(e.hiz||3),j++){const p=(e.p||1)*(j%2?1.06:.94);
+  if(!tur||tur==='tik')gur(tt,.05,v*.35,o,{tip:'bandpass',f:900,q:1.5});
+  else if(tur==='gicirt')ton(tt,1250*p,.09,v*.16,o,'sine',1900*p);
+  else if(tur==='boing')ton(tt,190*p,.16,v*.22,o,'sine',520*p);
+  else if(tur==='palyaco'){ton(tt,340*p,.1,v*.1,o,'square');ton(tt,356*p,.1,v*.1,o,'square')}
+  else if(tur==='baloncuk')ton(tt,380*p,.06,v*.28,o,'sine',1300*p);
+  else if(tur==='ksilofon')can(tt,[523,587,659,784,880,784,659,587][j%8]*p,v*.2,.22,o,[[1,1],[3.9,.2]]);
+  else if(tur==='ordek')gur(tt,.1,v*.32,o,{f:1500*p,f2:1000*p,q:7});
+  else if(tur==='vik')ton(tt,900*p,.07,v*.14,o,'triangle',600*p);
+  else if(tur==='step'){gur(tt,.035,v*.4,o,{tip:'highpass',f:2500,q:.8});can(tt,1600*p,v*.05,.05,o,[[1,1]])}
+  else if(tur==='lastik')gur(tt,.09,v*.35,o,{tip:'lowpass',f:500*p,f2:200,q:3});
+  else if(tur==='kazoo')ton(tt,(j%2?392:330)*p,.12,v*.09,o,'sawtooth');
+  else gur(tt,.05,v*.35,o,{tip:'bandpass',f:900,q:1.5})}break}break;
   case'whoosh':if(orn('whoosh-kisa',t,v*.9,o,{rate:clamp(1.8/(e.d||.6),.8,2.2)*.9}))break;gur(t,e.d||.6,v*.8,o,{f:400,f2:3000,q:.8,att:(e.d||.6)*.6});break;
   case'poof':if(OB['poof-duman']){orn('poof-duman',t,v*.85,o);orn('poof',t+.02,v*.5,o);break}gur(t,.45,v*.7,o,{tip:'lowpass',f:2200,f2:300});ton(t,320,.12,v*.3,o,'sine',80);break;
   case'pop':if(orn(e.t*7%1<.5?'pop':'pop-mantar',t,v*.75,o,{rate:.92+((e.t*13.7)%1)*.2}))break;ton(t,900,.08,v*.4,o,'sine',220);break;
@@ -531,7 +558,7 @@ let PARCA=[],TOPLAM=0,EP=null;
 async function bolumYukle(ep){EP=ep;await Promise.all([parcaYukle(),sesYukle()]);const kisa=!!ep.kisa;boyutla(kisa?1080:1920,kisa?1920:1080);PARCA=[];let t=0;
  for(let i=0;i<ep.parcalar.length;i++){const p=ep.parcalar[i];const R=RNG((p.seed||1)+i*977);const tip=SEGLER[p.tip]?p.tip:'sayim';const bg=bgSec(tip,p.arkaplan,R);await bgYukle(bg);
   const kadro=(p.kadro&&p.kadro.length?p.kadro:[]).filter(k=>PRESET[k]);while(kadro.length<3)kadro.push(pick(Object.keys(PRESET),R));
-  const HB=H*(kisa?.37:.52);const s=SEGLER[tip]({seed:(p.seed||1)+i*31,bg,kadro,hedef:p.hedef||60,kisa,HB});
+  const HB=H*(kisa?.37:.52);const s=SEGLER[tip]({seed:(p.seed||1)+i*31,bg,kadro,hedef:p.hedef||60,kisa,HB,p});const _ak=p.yeni||(p.kadro&&p.kadro.length?p.kadro[(i*7)%p.kadro.length]:kadro[0]);const adimS=p.adim||(PRESET[_ak]&&PRESET[_ak].adim)||ADIMLAR[Math.floor(R()*ADIMLAR.length)];for(const e of s.ev)if(e.k==='adim'&&!e.tur)e.tur=adimS;
   PARCA.push({...s,tip,bg,bas:t,ilk:i===0});t+=s.dur}
  TOPLAM=t;return{toplam:t,parcalar:PARCA.map(p=>({tip:p.tip,bg:p.bg,sure:+p.dur.toFixed(1)})),eksikArkaplan:Object.keys(IMG).filter(k=>!IMG[k]),sprite:Object.keys(SPR).length,ses:Object.keys(OB).length,muzik:MB.length}}
 function parcaBul(t){let p=PARCA[0];for(const x of PARCA)if(t>=x.bas)p=x;return p}
@@ -572,7 +599,7 @@ async function videoUret(o={}){
    if(kareNo%150===0){if(window.ilerleme)window.ilerleme(kareNo/toplamKare);await yazQ}}
   sesGonder(1e9);await yazQ}
  await ve.flush();await ae.flush();muxer.finalize();await yazQ;if(hata)throw hata;return{kare:kareNo,codec}}
-window.bolumYukle=bolumYukle;window.kare=kare;window.kapak=kapak;window.videoUret=videoUret;window.HAZIR=true;
+window.bolumYukle=bolumYukle;window.kare=kare;window.kapak=kapak;window.videoUret=videoUret;
 
 // ============================================================ önizleme (?ep=dosya.json [&t=12])
 (async()=>{if(!P.get('ep'))return;const ep=await (await fetch(P.get('ep'))).json();const info=await bolumYukle(ep);const ui=document.getElementById('ui');ui.textContent=`${info.toplam.toFixed(1)} sn — `+info.parcalar.map(p=>p.tip+'/'+p.bg).join(' · ')+' — tıkla: oynat';
@@ -580,4 +607,4 @@ window.bolumYukle=bolumYukle;window.kare=kare;window.kapak=kapak;window.videoUre
  cv.onclick=async()=>{if(calan){calan.close();calan=null;return}const ac=new AudioContext();calan=ac;let i=0;const bas=performance.now();
   const sira=async j=>{if(j>=PARCA.length||calan!==ac)return;const b=await sesParca(PARCA[j]);const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(ac.currentTime+Math.max(0,PARCA[j].bas-(performance.now()-bas)/1000));sira(j+1)};sira(0);
   const dongu=()=>{if(calan!==ac)return;const t=(performance.now()-bas)/1000;if(t>=TOPLAM)return;cizKare(t);requestAnimationFrame(dongu)};dongu()}})();
-</script></body></html>
+</script><script src="sahneler.js"></script></body></html>

@@ -1,0 +1,21 @@
+# hikâye araçları ve nesneleri (2026-12-15)
+arac-kamyon|1536x1024|mor|Side view of a clean white box delivery truck with a big empty white cargo box, facing left, cute slightly cartoonish proportions, full vehicle visible
+arac-otobus|1536x1024|mor|Side view of a bright yellow city bus with big windows, facing left, full vehicle visible
+arac-araba|1536x1024|mor|Side view of a shiny red compact car, facing left, full car visible
+arac-itfaiye|1536x1024|yesil|Side view of a red fire engine truck with a ladder on top, facing left, full vehicle visible
+arac-ambulans|1536x1024|yesil|Side view of a white and red ambulance van, facing left, full vehicle visible
+arac-roket|1024x1536|yesil|A cartoon white and red space rocket standing upright with fins and a round window, full rocket visible
+nesne-hediye-acik|1024x1024|yesil|An opened big gift box with the red ribbon untied and the lid floating above it, empty inside, front view
+nesne-kamera|1024x1024|yesil|A black professional video camera, side view, full object visible
+nesne-tv|1024x1024|yesil|A retro television set with a black screen and two antennas, front view
+nesne-fosil|1024x1024|mor|A big fossil rock slab with an embedded spiral ammonite and bones, front view
+nesne-cekic|1024x1024|yesil|A big cartoon wooden mallet hammer, side view
+nesne-kelebek-kanat|1536x1024|yesil|A pair of big colorful butterfly wings, symmetric, front view, no body
+nesne-buz-kup|1024x1024|mor|A big transparent ice cube block, front view
+nesne-semsiye|1024x1024|yesil|An open colorful umbrella, side view
+nesne-mikrofon|1024x1024|yesil|A classic silver stage microphone on a stand, front view
+nesne-kaykay|1536x1024|mor|A colorful skateboard, side view
+efekt-portal|1024x1024|yesil|A swirling glowing purple and pink magic portal ring, front view, bright neon rings
+efekt-girdap|1024x1024|mor|A swirling blue water whirlpool vortex seen from the front, spiral
+efekt-kar|1024x1024|mor|A puff of white snowflakes and sparkles
+efekt-not|1024x1024|mor|A cluster of colorful music notes

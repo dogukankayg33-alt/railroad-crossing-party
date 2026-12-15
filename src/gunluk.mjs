@@ -5,8 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import { claudeHikaye } from './hikaye.mjs';
-import { yedekHikaye } from './yedek-hikaye.mjs';
-import { onar, uzunMeta, shortMeta } from './bolum.mjs';
+import { yedekKurgu, kurguOnar } from './kurgu.mjs';
+import { uzunMeta, shortMeta } from './bolum.mjs';
 import { videoyaDok } from './render.mjs';
 import { youtubeYukle, youtubeHazir, kapakYukle } from './youtube.mjs';
 import { telegram } from './telegram.mjs';
@@ -27,7 +27,7 @@ const bayrak = b => arg.includes(b);
 const deger = b => { const i = arg.indexOf(b); return i >= 0 ? arg[i + 1] : null; };
 
 const uzunDakika = +(deger('--dakika') || process.env.UZUN_DAKIKA || 12);
-const parcaSayisi = Math.max(4, Math.round(uzunDakika * 60 / 40)); // ~40 sn'lik kısa, tempolu parçalar
+const hikayeSayisi = Math.max(2, Math.round(uzunDakika * 60 / 150)); // her hikâye ~2-3 dk (referans kanalın en çok izlenen uzunluğu)
 const shortSayisi = bayrak('--short-yok') ? 0 : +(process.env.SHORT_SAYISI || 1);
 
 const gecmisYolu = path.join(kok, 'data', 'gecmis.json');
@@ -38,15 +38,15 @@ fs.mkdirSync(cikti, { recursive: true });
 
 async function planAl() {
   if (deger('--bolum')) return { ham: JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')), kaynak: 'dosya' };
-  if (bayrak('--yedek-hikaye')) return { ham: yedekHikaye(Date.now(), parcaSayisi), kaynak: 'yedek' };
+  if (bayrak('--yedek-hikaye')) return { ham: yedekKurgu(Date.now(), gecmis, hikayeSayisi), kaynak: 'yedek' };
   try {
     console.log('Claude günün planını yazıyor…');
-    return { ham: await claudeHikaye(gecmis, parcaSayisi), kaynak: 'claude' };
+    return { ham: await claudeHikaye(gecmis, hikayeSayisi), kaynak: 'claude' };
   } catch (e) {
     const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message;
     console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden);
     await telegram(`⚠️ Railroad Crossing Party: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`);
-    return { ham: yedekHikaye(Date.now(), parcaSayisi), kaynak: 'yedek' };
+    return { ham: yedekKurgu(Date.now(), gecmis, hikayeSayisi), kaynak: 'yedek' };
   }
 }
 
@@ -66,8 +66,10 @@ async function ana() {
     return;
   }
   const { ham, kaynak } = await planAl();
-  const ep = onar(ham, { parcaSayisi, uzunDakika, tarih: bugun });
-  console.log(`Plan (${kaynak}): ${ep.baslik_jp} / ${ep.baslik_en} — ${ep.uzun.parcalar.map(p => p.tip).join(', ')}`);
+  let ep;
+  try { ep = kurguOnar(ham, { hikayeSayisi, tarih: bugun }); }
+  catch (e) { console.warn('Kurgu onarılamadı, yedek kurgu →', e.message); ep = kurguOnar(yedekKurgu(Date.now(), gecmis, hikayeSayisi), { hikayeSayisi, tarih: bugun }); }
+  console.log(`Plan (${kaynak}): ${ep.baslik_jp} / ${ep.baslik_en} — ${(ep.hikayeAdlari || []).join(' | ')} — ${ep.uzun.parcalar.length} sahne`);
   const ad = `${bugun}-${Date.now().toString(36)}`;
   fs.writeFileSync(path.join(cikti, `${ad}.json`), JSON.stringify({ ham, ep }, null, 2));
 
@@ -85,7 +87,7 @@ async function ana() {
     shortlar.push({ s, yol });
   }
 
-  const kayit = { tarih: bugun, title: ep.baslik_en, baslik_jp: ep.baslik_jp, premise: ep.ozet, tipler: ep.uzun.parcalar.map(p => p.tip), kaynak, dakika: +(uz.sure / 60).toFixed(1) };
+  const kayit = { tarih: bugun, title: ep.baslik_en, baslik_jp: ep.baslik_jp, premise: ep.ozet, turler: ep.turler, hikayeler: ep.hikayeAdlari, kaynak, dakika: +(uz.sure / 60).toFixed(1) };
   if (bayrak('--yukleme-yok')) { console.log('--yukleme-yok: YouTube atlandı.'); return; }
   if (!youtubeHazir()) throw new Error('YouTube bilgileri tanımlı değil; yüklemesiz deneme için --yukleme-yok kullanın.');
 

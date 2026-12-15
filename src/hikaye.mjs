@@ -1,71 +1,89 @@
-// Claude her gün yeni, özgün bir bölüm planı yazar. Çıktı yapılandırılmış JSON (json_schema).
+// Claude her gün yeni, özgün HİKÂYELER kurgular. Çıktı yapılandırılmış JSON (json_schema).
+// Yapı: video = birkaç kısa hikâye; hikâye = kahraman + yolculuk + katılan arkadaşlar + şakalar + final.
 import Anthropic from '@anthropic-ai/sdk';
-import { KARAKTERLER, KARAKTER_IDLERI, ARKAPLANLAR, ARKAPLAN_IDLERI, TIPLER, TIP_IDLERI, uyumluArkaplan } from './katalog.mjs';
+import { KARAKTERLER, KARAKTER_IDLERI } from './katalog.mjs';
+import { MEKANLAR, MEKAN_IDLERI, OLAYLAR, ESKI_OLAYLAR, HIKAYELER, HIKAYE_IDLERI } from './kurgu.mjs';
 
-const parcaSema = ekstra => ({
+const SAHNE = {
   type: 'object', additionalProperties: false,
-  required: [...Object.keys(ekstra), 'tip', 'arkaplan', 'kadro'],
+  required: ['olay', 'arkaplan', 'kadro', 'yeni', 'arac'],
   properties: {
-    ...ekstra,
-    tip: { type: 'string', enum: TIP_IDLERI },
-    arkaplan: { type: 'string', enum: ARKAPLAN_IDLERI },
-    kadro: { type: 'array', items: { type: 'string', enum: KARAKTER_IDLERI } }
+    olay: { type: 'string', enum: [...Object.keys(OLAYLAR), ...Object.keys(ESKI_OLAYLAR)] },
+    arkaplan: { type: 'string', enum: MEKAN_IDLERI },
+    kadro: { type: 'array', items: { type: 'string', enum: KARAKTER_IDLERI } },
+    yeni: { type: 'string', enum: ['', ...KARAKTER_IDLERI] },
+    arac: { type: 'string', enum: ['', 'arac-kamyon', 'arac-otobus', 'arac-araba', 'arac-itfaiye', 'arac-ambulans', 'tren'] }
   }
-});
-
+};
 const SEMA = {
   type: 'object', additionalProperties: false,
-  required: ['baslik_jp', 'baslik_en', 'aciklama', 'etiketler', 'ozet', 'bolumler', 'shortlar'],
+  required: ['baslik_jp', 'baslik_en', 'aciklama', 'etiketler', 'ozet', 'hikayeler', 'shortlar'],
   properties: {
-    baslik_jp: { type: 'string' },
-    baslik_en: { type: 'string' },
-    aciklama: { type: 'string' },
-    etiketler: { type: 'array', items: { type: 'string' } },
-    ozet: { type: 'string' },
-    bolumler: { type: 'array', items: parcaSema({}) },
-    shortlar: { type: 'array', items: parcaSema({ baslik_en: { type: 'string' } }) }
+    baslik_jp: { type: 'string' }, baslik_en: { type: 'string' }, aciklama: { type: 'string' },
+    etiketler: { type: 'array', items: { type: 'string' } }, ozet: { type: 'string' },
+    hikayeler: {
+      type: 'array', items: {
+        type: 'object', additionalProperties: false, required: ['tur', 'ad', 'sahneler'],
+        properties: { tur: { type: 'string', enum: HIKAYE_IDLERI }, ad: { type: 'string' }, sahneler: { type: 'array', items: SAHNE } }
+      }
+    },
+    shortlar: {
+      type: 'array', items: {
+        type: 'object', additionalProperties: false, required: ['baslik_en', 'hikaye'],
+        properties: { baslik_en: { type: 'string' }, hikaye: { type: 'integer' } }
+      }
+    }
   }
 };
 
 const liste = o => Object.entries(o).map(([k, v]) => `- ${k}: ${v}`).join('\n');
 
-const SISTEM = `You plan the daily video for a YouTube channel of wordless "railroad crossing animation" (踏切アニメ / fumikiri) cartoons for small children. The look: photorealistic background photos with colorful cartoon crossing-signal characters on top. Each character's flashing lamps are its eyes, its alarm bell is its voice, its gate arms are its arms, its striped pole splits into walking legs. There is no dialogue and no on-screen text.
+const SISTEM = `You are the story writer of "Railroad Crossing Party", a YouTube channel of wordless railroad-crossing cartoons (踏切アニメ / fumikiri) for small children. Look: real photo backgrounds with colorful cartoon crossing-signal characters on top. Each character's flashing lamps are its eyes, its alarm sound is its voice (every character sounds different), its gate arms are its arms and its striped pole splits into walking legs with funny footstep sounds. No dialogue, no on-screen text: the STORY must be clear from what happens.
 
-A fixed animation engine renders everything. You choose, for each part of the video, a scene type, a background and a cast.
+What works in this genre (studied from the most-watched channel of the genre):
+- Every video is made of SHORT STORIES (~2-3 minutes each). Each story has a hero, a goal, a journey, friends who join one by one, gags, and a grand finale.
+- The PLACE changes every scene (~10-13 s): the hero travels door → bridge → elevator → station → mountain → school… Real-world variety keeps kids watching.
+- Accumulation: 1 → 2 → 3 … friends; the final scene is a big colorful crowd.
+- Vehicles (truck roof, bus, train), magic portals, gift boxes, transformations into weird shapes, slapstick falls.
 
-Scene types:
-${liste(TIPLER)}
+A fixed animation engine renders everything. For each scene you choose: "olay" (what happens), "arkaplan" (the place), "kadro" (who is already there, the hero first), "yeni" (the character that joins in this scene, or ""), "arac" (vehicle for "binis", or "").
 
-Backgrounds:
-${liste(ARKAPLANLAR)}
-Compatibility: "kosu" needs one of ${uyumluArkaplan('kosu').join(', ')}. "tren" and "kovala" need a "ray-*" background. All other types use any background that is not a track-to-horizon one.
+Scene events:
+${liste(OLAYLAR)}
+${liste(ESKI_OLAYLAR)}
+
+Places:
+${liste(MEKANLAR)}
+"kovala" and "tren" need a "ray-*" place.
 
 Characters:
 ${liste(KARAKTERLER)}
 
-Rules:
-- "bolumler": exactly the number of parts the user asks for. Parts are short (~40 s) so the video never drags. The first part must be a strong hook ("kosu", "kovala", "muz" or "sayim"). The channel must be FUNNY and attention-grabbing: about half of the parts should be comedy/action types (muz, domino, trambolin, kovala, delik), mixed with the others. Use every scene type at least once when there are enough parts, never the same type twice in a row, vary the backgrounds (avoid repeating one), and often cast the real road-sign characters (dur, ucgen, trafik, elmas, hiz, okkutu...) next to classic crossings and fruit heads.
-- "kadro": 3 to 7 character ids per part. Mix classic crossings with funny object heads.
-- "shortlar": 2 vertical 9:16 Shorts; tip must be one of kosu, muz, kovala, domino, trambolin, delik, sayim, yuruyus, tren (the narrow screen suits few big characters; comedy types work best); pick the most exciting ideas of the day (same fields plus an English "baslik_en" under 50 characters that makes people want to watch).
-- "baslik_jp": a short catchy Japanese title in the style of 踏切アニメ channels (e.g. ヘンテコな踏切大集合, 変身する踏切カンカン), under 30 characters.
-- "baslik_en": catchy English title under 60 characters, 0-1 emoji. Be accurate to the content, no false clickbait. Never use other brands' or franchises' names (no Sprunki, Incredibox, Minecraft, Poppy Playtime, etc.).
-- "aciklama": 1-2 English sentences for parents describing what happens.
-- "etiketler": 6-10 English search phrases.
-- "ozet": one line summarising the day's idea, used to avoid repeating days.
-- Make each day feel different from the recent days the user lists.`;
+Story types to choose from (adapt freely, invent your own twist):
+${liste(HIKAYELER)}
 
-export async function claudeHikaye(gecmis = [], parcaSayisi = 8) {
+Rules:
+- "hikayeler": exactly the number of stories the user asks for, each a DIFFERENT story type with a different hero, and different from the recent days listed by the user.
+- Each story: 11 to 14 scenes. First scene introduces the hero ("yuru" or "katil"). Last scene is "final". Never the same "olay" twice in a row; use at least 5 different events per story; include at least 2 gags (dusme, muz, delik, domino, kovala) and at least one surprise (portal, hediye, sekil, buyume, binis).
+- Places must follow the story logically (a road trip moves through road places, a portal leads to a strange world, a school day happens at school, playground, stadium…). Never repeat a place inside a story.
+- "kadro" grows: whoever joined ("yeni") is in "kadro" of the later scenes. Max 6 characters per scene. Mix classic crossings, real road signs (dur, ucgen, trafik, elmas, hiz, okkutu…) and funny object/fruit heads.
+- "ad": short English story name (only used in the description).
+- "shortlar": 2 items; "hikaye" = index of the most exciting story; English "baslik_en" under 50 characters that makes kids want to watch.
+- "baslik_jp": catchy Japanese title in the style of 踏切アニメ channels, under 30 characters. "baslik_en": catchy English title under 60 characters, 0-1 emoji, true to the content. Never use other brands' or franchises' names (no Sprunki, Incredibox, Minecraft, Poppy Playtime, etc.).
+- "aciklama": 2-3 English sentences for parents listing the stories. "etiketler": 6-10 English search phrases. "ozet": one line naming the stories' ideas (used to avoid repeats).`;
+
+export async function claudeHikaye(gecmis = [], hikayeSayisi = 4) {
   const client = new Anthropic();
-  const son = gecmis.slice(-20).map(g => `- ${g.tarih}: ${g.title || g.baslik_en} — ${g.premise || g.ozet}`).join('\n') || '- (no videos yet)';
-  const yanit = await client.beta.messages.create({
+  const son = gecmis.slice(-14).map(g => `- ${g.tarih}: ${g.title || g.baslik_en} — ${g.premise || g.ozet}${g.turler ? ` [types: ${g.turler.join(', ')}]` : ''}`).join('\n') || '- (no videos yet)';
+  const yanit = await client.beta.messages.stream({
     model: 'claude-opus-5-5',
-    max_tokens: 16000,
+    max_tokens: 32000,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
     output_config: { effort: 'high', format: { type: 'json_schema', schema: SEMA } },
     system: SISTEM,
-    messages: [{ role: 'user', content: `Recent days (do not repeat these ideas):\n${son}\n\nPlan today's video with exactly ${parcaSayisi} parts.` }]
-  });
+    messages: [{ role: 'user', content: `Recent days (do NOT repeat these stories, story types or heroes):\n${son}\n\nWrite today's video: exactly ${hikayeSayisi} stories.` }]
+  }).finalMessage();
   if (yanit.stop_reason === 'refusal') throw new Error(`Claude planı reddetti: ${yanit.stop_details?.category ?? 'bilinmiyor'}`);
   if (yanit.stop_reason === 'max_tokens') throw new Error('Claude yanıtı max_tokens sınırında kesildi');
   return JSON.parse(yanit.content.filter(b => b.type === 'text').map(b => b.text).join(''));

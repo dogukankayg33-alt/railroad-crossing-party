@@ -15,4 +15,4 @@ Do not write any code or other files. When done, print only the saved file path.
   [ -f "$HEDEF/$ad.png" ] && echo "HAZIR $ad" || echo "HATA $ad"
 }
 export -f uret; export HEDEF
-grep -v '^\s*$' "$(dirname "$0")/arkaplan-listesi.txt" | tr '\n' '\0' | xargs -0 -P 3 -I{} bash -c 'uret "$@"' _ {}
+grep -v "^\s*$" "${1:-$(dirname "$0")/arkaplan-listesi.txt}" | tr '\n' '\0' | xargs -0 -P 3 -I{} bash -c 'uret "$@"' _ {}

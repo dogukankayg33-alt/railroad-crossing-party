@@ -1,0 +1,5 @@
+{"kisa":false,"parcalar":[
+ {"tip":"hikaye","olay":"binis","arkaplan":"orman-yol","kadro":["kanka","dur","karpuz","trafik"],"arac":"arac-kamyon","hseed":5,"seed":3},
+ {"tip":"hikaye","olay":"binis","arkaplan":"sahil","kadro":["kanka","dur","karpuz"],"arac":"arac-otobus","hseed":5,"seed":4},
+ {"tip":"hikaye","olay":"binis","arkaplan":"ray-tepeler","kadro":["kanka","dur"],"arac":"arac-itfaiye","hseed":5,"seed":5}
+]}

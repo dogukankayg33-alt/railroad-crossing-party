@@ -1,0 +1,11 @@
+{"kisa":false,"parcalar":[
+ {"tip":"hikaye","olay":"yuru","arkaplan":"orman-yol","kadro":["kanka"],"hseed":5,"seed":1},
+ {"tip":"hikaye","olay":"katil","arkaplan":"sahil","kadro":["kanka"],"yeni":"dur","hseed":5,"seed":2},
+ {"tip":"hikaye","olay":"binis","arkaplan":"ray-cimen","kadro":["kanka","dur"],"arac":"tren","hseed":5,"seed":3},
+ {"tip":"hikaye","olay":"portal","arkaplan":"seker-diyari","kadro":["kanka","dur","karpuz"],"hseed":5,"seed":4},
+ {"tip":"hikaye","olay":"hediye","arkaplan":"uzay","kadro":["kanka","dur","karpuz"],"yeni":"trafik","hseed":5,"seed":5},
+ {"tip":"hikaye","olay":"dusme","arkaplan":"oyuncak-oda","kadro":["kanka","dur","karpuz","trafik"],"hseed":5,"seed":6},
+ {"tip":"hikaye","olay":"sekil","arkaplan":"ray-sakura","kadro":["kanka","dur","karpuz","trafik"],"hseed":5,"seed":7},
+ {"tip":"hikaye","olay":"buyume","arkaplan":"ray-tepeler","kadro":["minik","dur","karpuz"],"hseed":5,"seed":8},
+ {"tip":"hikaye","olay":"final","arkaplan":"tiyatro","kadro":["kanka","dur","karpuz","trafik","elmas"],"hseed":5,"seed":9}
+]}
