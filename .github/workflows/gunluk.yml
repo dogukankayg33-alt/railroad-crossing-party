@@ -1,8 +1,12 @@
 name: Gunluk Video
 
 on:
+  # GitHub saat başı zamanlamaları geciktirip atlayabiliyor: dakikalar kaydırıldı + 2 yedek tetikleme.
+  # Bugünün bölümü yayınlandıysa yedekler kendiliğinden atlanır (src/gunluk.mjs).
   schedule:
-    - cron: '0 11 * * *'   # her gün 11:00 UTC (14:00 TR); video ~1 saatte hazır olur
+    - cron: '23 10 * * *'   # 13:23 TR — asıl
+    - cron: '47 11 * * *'   # 14:47 TR — yedek
+    - cron: '17 14 * * *'   # 17:17 TR — yedek
   workflow_dispatch:
     inputs:
       yedek:

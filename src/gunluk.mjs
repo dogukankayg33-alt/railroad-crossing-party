@@ -60,6 +60,11 @@ async function yukle(dosya, meta, kisa, kapak) {
 }
 
 async function ana() {
+  // Zamanlanmış yedek tetiklemeler: bugünün bölümü zaten yayınlandıysa ikinci kez üretme
+  if (process.env.GITHUB_EVENT_NAME === 'schedule' && gecmis.some(k => k.tarih === bugun && k.youtube)) {
+    console.log('Bugünün bölümü zaten yayında (' + bugun + '), bu tetikleme atlandı.');
+    return;
+  }
   const { ham, kaynak } = await planAl();
   const ep = onar(ham, { parcaSayisi, uzunDakika, tarih: bugun });
   console.log(`Plan (${kaynak}): ${ep.baslik_jp} / ${ep.baslik_en} — ${ep.uzun.parcalar.map(p => p.tip).join(', ')}`);
