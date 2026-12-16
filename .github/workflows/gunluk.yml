@@ -1,12 +1,18 @@
 name: Gunluk Video
 
 on:
-  # GitHub saat başı zamanlamaları geciktirip atlayabiliyor: dakikalar kaydırıldı + 2 yedek tetikleme.
+  # GitHub zamanlamaları geciktirip tümden atlayabiliyor: gün içine yayılmış çok sayıda yedek tetikleme var.
   # Bugünün bölümü yayınlandıysa yedekler kendiliğinden atlanır (src/gunluk.mjs).
   schedule:
     - cron: '23 10 * * *'   # 13:23 TR — asıl
-    - cron: '47 11 * * *'   # 14:47 TR — yedek
-    - cron: '17 14 * * *'   # 17:17 TR — yedek
+    - cron: '53 10 * * *'
+    - cron: '47 11 * * *'
+    - cron: '37 12 * * *'
+    - cron: '19 13 * * *'
+    - cron: '17 14 * * *'
+    - cron: '41 15 * * *'
+    - cron: '7 17 * * *'
+    - cron: '33 18 * * *'
   workflow_dispatch:
     inputs:
       yedek:
@@ -30,6 +36,8 @@ jobs:
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # sırada bekleyen çalışma güncel gecmis.json'u görsün (çift yayın olmasın)
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -60,6 +68,7 @@ jobs:
             cikti/*.jpg
           retention-days: 7
       - name: Geçmişi kaydet
+        if: always()   # yükleme yarıda kalsa da yayınlanan video kayda geçsin
         run: |
           git config user.name "gecit-bot"
           git config user.email "gecit-bot@users.noreply.github.com"

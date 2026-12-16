@@ -104,11 +104,14 @@ async function ana() {
   console.log('YouTube’a yükleniyor…');
   const u = await yukle(uzunYol, uzunMeta(ep), false, kapakYol);
   kayit.youtube = u.id; kayit.gizlilik = u.gizlilik;
+  // uzun video yayına girer girmez kaydet: sonraki yükleme hata verirse yedek tetikleme aynı günü tekrar yayınlamasın
+  const gecmisYaz = () => { fs.mkdirSync(path.dirname(gecmisYolu), { recursive: true }); fs.writeFileSync(gecmisYolu, JSON.stringify(gecmis, null, 2) + '\n'); };
+  gecmis.push(kayit); gecmisYaz();
   const mesaj = [`🚦 Yeni bölüm: ${ep.baslik_jp} / ${ep.baslik_en}`, u.url + (u.not ? `\n⚠️${u.not}` : '')];
   kayit.hikayeVideolari = [];
   for (const { h, yol, kp } of hikayeler) {
     const r = await yukle(yol, hikayeMeta(h, ep), false, kp);
-    kayit.hikayeVideolari.push(r.id);
+    kayit.hikayeVideolari.push(r.id); gecmisYaz();
     mesaj.push(`Hikâye: ${r.url}`);
   }
   kayit.shortlar = [];
@@ -117,9 +120,7 @@ async function ana() {
     kayit.shortlar.push(r.id);
     mesaj.push(`Short: ${r.url}`);
   }
-  gecmis.push(kayit);
-  fs.mkdirSync(path.dirname(gecmisYolu), { recursive: true });
-  fs.writeFileSync(gecmisYolu, JSON.stringify(gecmis, null, 2) + '\n');
+  gecmisYaz();
   await telegram(mesaj.join('\n'));
 }
 
