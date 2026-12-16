@@ -1,18 +1,7 @@
 name: Gunluk Video
 
 on:
-  # GitHub zamanlamaları geciktirip tümden atlayabiliyor: gün içine yayılmış çok sayıda yedek tetikleme var.
-  # Bugünün bölümü yayınlandıysa yedekler kendiliğinden atlanır (src/gunluk.mjs).
-  schedule:
-    - cron: '23 10 * * *'   # 13:23 TR — asıl
-    - cron: '53 10 * * *'
-    - cron: '47 11 * * *'
-    - cron: '37 12 * * *'
-    - cron: '19 13 * * *'
-    - cron: '17 14 * * *'
-    - cron: '41 15 * * *'
-    - cron: '7 17 * * *'
-    - cron: '33 18 * * *'
+  # Zamanlama yok: kullanıcı her gün Actions → Gunluk Video → Run workflow ile kendisi başlatır.
   workflow_dispatch:
     inputs:
       yedek:
