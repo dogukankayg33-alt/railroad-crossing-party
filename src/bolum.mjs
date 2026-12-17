@@ -47,8 +47,24 @@ export function onar(ham, { parcaSayisi = 8, uzunDakika = 12, tarih = new Date()
 
 const KANAL = 'Railroad Crossing Party';
 const ABONE = '🎉 New videos every day on ' + KANAL + ' — subscribe and join the party!';
-const SABIT_ETIKET = ['railroad crossing party', 'railroad crossing', 'railroad crossing cartoon', 'funny trains', 'traffic light cartoon', 'road signs for kids', 'railroad crossing animation', 'fumikiri', '踏切', '踏切アニメ', 'ふみきり', 'カンカン', 'train', 'trains for kids', 'level crossing'];
-function etiketKirp(list) { let n = 0; return [...new Set(list)].filter(t => (n += t.length + 3) < 480); }
+// Etiketler öncelik sırasıyla: YouTube ~500 karakterden sonrasını reddeder, en çok aranan terimler başta.
+const CEKIRDEK_ETIKET = ['railroad crossing', '踏切アニメ', 'fumikiri', 'railroad crossing animation', 'railroad crossing cartoon', '踏切', 'railroad crossing party', 'カンカン'];
+const GENIS_ETIKET = ['train cartoon for kids', 'trains for kids', 'funny trains', 'level crossing', 'train crossing', 'ふみきり', '電車 アニメ', 'perlintasan kereta api', 'kartun kereta api', 'paso a nivel', 'passagem de nível', 'road signs for kids', 'kids cartoon'];
+export function etiketKirp(list) {
+  let n = 0;
+  return [...new Set(list.map(t => String(t).trim()).filter(Boolean))].filter(t => (n += t.length + (t.includes(' ') ? 3 : 1)) <= 490);
+}
+const etiketler = (ep, ...ozel) => etiketKirp([...CEKIRDEK_ETIKET, ...ozel, ...(ep.etiketler || []).slice(0, 6), ...GENIS_ETIKET]);
+const hashtag = t => '#' + String(t).normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '');
+// Açıklamadaki İLK 3 hashtag başlığın üstünde görünür: en çok aranan üçü başta.
+// Toplam 8'i geçmez (çok hashtag spam sayılır; 15+ olunca YouTube hepsini yok sayar).
+function hashtagSatiri(ilk, ep) {
+  const gunluk = (ep.etiketler || []).slice(0, 2).map(hashtag).filter(h => h.length > 3 && h.length <= 30);
+  return [...new Set([...ilk, ...gunluk, '#RailroadCrossingParty', '#踏切', '#trainsforkids'])].slice(0, 8).join(' ');
+}
+// Sözsüz video: başka dillerde arayan izleyicilere de ulaşsın (bu türün büyük kitlesi JP / ID / LATAM).
+const COK_DILLI = '🚃 Railroad crossing animation for kids · 踏切アニメ カンカン · Kartun perlintasan kereta api · Dibujos animados de paso a nivel · Desenho de passagem de nível';
+const SOZSUZ = 'No words, just sounds — fun for kids who speak any language. 🔔';
 
 const jpTemiz = s => String(s || '').replace(/^[【\[]?踏切アニメ[】\]]?\s*/, '').trim();
 export function uzunMeta(ep) {
@@ -57,10 +73,10 @@ export function uzunMeta(ep) {
   const aciklama = [
     ep.aciklama, '',
     'Railroad crossing friends flash, ring and transform while the trains go by! 🚦🚃',
-    '踏切カンカンたちが光って、鳴って、変身します！', '', ABONE, '',
-    '#RailroadCrossingParty #踏切アニメ #railroadcrossing #fumikiri #踏切 #train #kidsvideo'
+    '踏切カンカンたちが光って、鳴って、変身します！', SOZSUZ, '', COK_DILLI, '', ABONE, '',
+    hashtagSatiri(['#railroadcrossing', '#踏切アニメ', '#fumikiri'], ep)
   ].join('\n').trim();
-  return { baslik, aciklama, etiketler: etiketKirp([...ep.etiketler, ...SABIT_ETIKET]) };
+  return { baslik, aciklama, etiketler: etiketler(ep, 'railroad crossing compilation') };
 }
 
 export function hikayeMeta(h, ep) {
@@ -68,16 +84,19 @@ export function hikayeMeta(h, ep) {
   let baslik = `${jp}${h.ad}`;
   if (baslik.length > 100) baslik = baslik.slice(0, 100);
   const aciklama = [
-    `${h.ad} — a wordless railroad crossing story for kids. 🚦🚃`,
-    `Watch more stories in today's full episode: ${ep.baslik_en}`, '', ABONE, '',
-    '#RailroadCrossingParty #踏切アニメ #railroadcrossing #fumikiri #踏切 #kidscartoon'
+    `${h.ad} — a wordless railroad crossing story for kids. 🚦🚃`, SOZSUZ,
+    `Watch more stories in today's full episode: ${ep.baslik_en}`, '', COK_DILLI, '', ABONE, '',
+    hashtagSatiri(['#railroadcrossing', '#踏切アニメ', '#kidscartoon'], ep)
   ].join('\n');
-  return { baslik, aciklama, etiketler: etiketKirp([...ep.etiketler, ...SABIT_ETIKET, 'railroad crossing story']) };
+  return { baslik, aciklama, etiketler: etiketler(ep, 'railroad crossing story') };
 }
 
 export function shortMeta(s, ep) {
   let baslik = `${s.baslik_en} 🚦 #shorts #踏切`;
   if (baslik.length > 100) baslik = baslik.slice(0, 100);
-  const aciklama = [`${s.baslik_en} — full episode on the channel: ${ep.baslik_en}`, '', ABONE, '', '#shorts #RailroadCrossingParty #railroadcrossing #踏切アニメ #fumikiri'].join('\n');
-  return { baslik, aciklama, etiketler: etiketKirp([...ep.etiketler, ...SABIT_ETIKET, 'shorts']) };
+  const aciklama = [
+    `${s.baslik_en} — full episode on the channel: ${ep.baslik_en}`, SOZSUZ, '', ABONE, '',
+    hashtagSatiri(['#shorts', '#railroadcrossing', '#踏切アニメ', '#fumikiri'], ep)
+  ].join('\n');
+  return { baslik, aciklama, etiketler: etiketler(ep, 'shorts', 'railroad crossing shorts') };
 }

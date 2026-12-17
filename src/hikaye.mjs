@@ -70,7 +70,7 @@ Rules:
 - "ad": catchy English YouTube title for this single story under 55 characters, 0-1 emoji (each story is also uploaded as its own 2-3 minute video). "ad_jp": its Japanese 踏切アニメ-style title under 25 characters.
 - "shortlar": 2 items; "hikaye" = index of the most exciting story; English "baslik_en" under 50 characters that makes kids want to watch.
 - "baslik_jp": catchy Japanese title in the style of 踏切アニメ channels, under 30 characters. "baslik_en": catchy English title under 60 characters, 0-1 emoji, true to the content. Never use other brands' or franchises' names (no Sprunki, Incredibox, Minecraft, Poppy Playtime, etc.).
-- "aciklama": 2-3 English sentences for parents listing the stories. "etiketler": 6-10 English search phrases. "ozet": one line naming the stories' ideas (used to avoid repeats).`;
+- "aciklama": 2-3 English sentences for parents listing the stories. "etiketler": 6-10 short English phrases that parents and kids actually type into YouTube search for THIS episode's ideas (e.g. "funny train cartoon", "halloween train", "color crossing"), most-searched first, 1-4 words each, no channel name. "ozet": one line naming the stories' ideas (used to avoid repeats).`;
 
 export async function claudeHikaye(gecmis = [], hikayeSayisi = 4) {
   const client = new Anthropic();
