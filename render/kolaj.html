@@ -6,9 +6,9 @@
 'use strict';
 // ============================================================ temel
 const P=new URLSearchParams(location.search);
-let W=1920,H=1080;const FPS=30,SR=48000;
+let W=1920,H=1080;const FPS=+(P.get('fps')||60),SR=48000;
 const cv=document.getElementById('cv');let g=cv.getContext('2d');
-function boyutla(w,h){W=w;H=h;cv.width=w;cv.height=h;g=cv.getContext('2d')}
+function boyutla(w,h){W=w;H=h;cv.width=w;cv.height=h;g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'}
 boyutla(1920,1080);
 function RNG(seed){let s=(seed>>>0)||1;return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,seg01=(t,a,b)=>clamp((t-a)/(b-a),0,1);
@@ -186,7 +186,7 @@ const BAS={
  kule(sp,st){const k=sp.kat||3,[c1,c2]=SERIT[sp.serit];direk(0,0,-(k*1.3+1.4),.36,sp.serit,2+k);capraz(0,-(k*1.3+1.6),.82,sp.capraz);for(let j=0;j<k;j++){const y=-1.0-j*1.3;g.fillStyle='#1d1d1d';g.fillRect(-1.25,y-.1,2.5,.2);for(let i=0;i<2;i++)lamba(i?.95:-.95,y,.55,yanik(sp,st,j*2+i,k*2),lambaRenk(sp,j*2+i),st)}},
  kutu(sp,st){const gr=g.createLinearGradient(-1.7,0,1.7,0);gr.addColorStop(0,'#2b2b2b');gr.addColorStop(.5,'#444');gr.addColorStop(1,'#1b1b1b');g.fillStyle=gr;g.beginPath();g.roundRect(-1.7,-3.7,3.4,3.3,.4);g.fill();for(let i=0;i<4;i++)lamba(i%2?.8:-.8,i<2?-2.95:-1.2,.6,yanik(sp,st,i,4),lambaRenk(sp,i),st);const on=st.calis;if(SPR['levha-ok']){if(!on)g.filter='brightness(.3)';sprKutu('levha-ok',0,0,2.3);g.filter='none';if(on)parilti(0,0,1.8,'#ffd84d',.6);return}g.fillStyle='#111';g.beginPath();g.roundRect(-1,-.3,2,.62,.12);g.fill();g.fillStyle=on?'#4dff88':'#1d4a2a';g.beginPath();g.moveTo(-.65,.01);g.lineTo(-.2,-.2);g.lineTo(-.2,-.07);g.lineTo(.6,-.07);g.lineTo(.6,.09);g.lineTo(-.2,.09);g.lineTo(-.2,.22);g.fill();if(on)parilti(0,0,1.6,'#4dff88',.5)},
  izgara(sp,st){const[r,c]=sp.izg||[3,4];const bw=c*1.05+.5,bh=r*1.05+.5;const gr=g.createLinearGradient(0,-bh,0,0);gr.addColorStop(0,'#333');gr.addColorStop(1,'#141414');g.fillStyle=gr;g.beginPath();g.roundRect(-bw/2,-bh-.2,bw,bh,.35);g.fill();capraz(0,-bh-1.9,.95,sp.capraz);let i=0;for(let y=0;y<r;y++)for(let x=0;x<c;x++,i++)lamba(-bw/2+.75+x*1.05,-bh+.55+y*1.05,.42,yanik(sp,st,i,r*c),lambaRenk(sp,i),st)},
- nesne(sp,st){const R=1.9;g.save();g.translate(0,-R);if(st.basDon)g.rotate(st.basDon);if(sp.capraz)capraz(0,-R-1.7,.62,sp.capraz);let goz;if(SPR[NSPR(sp.nesne)]){sprKutu(NSPR(sp.nesne),0,0,R*2.25);goz=GOZ[sp.nesne]||[[-.62,-.1,.5],[.62,-.1,.5]];if(sp.nesne==='fener')parilti(0,.1,R*2.6,'#ffc040',.5)}else goz=(NESNE[sp.nesne]||NESNE.top)(R)||[[-.68,-.12,.52],[.68,-.12,.52]];goz.forEach(([x,y,r,c,ln],i)=>lamba(x,y,r,ln&&st.calis?Math.floor((st.zaman||0)*(sp.hiz||1.4)*3)%goz.length===i:yanik(sp,st,i,goz.length),c||lambaRenk(sp,i),ln?{...st,lens:1}:st));if(!['hoparlor','fener','trafik','yaya','kamera','geri','ekran'].includes(sp.nesne)&&goz[0][1]<0){g.strokeStyle='rgba(60,10,10,.8)';g.lineWidth=.12;g.lineCap='round';g.beginPath();g.arc(0,.42,.32,.25,Math.PI-.25);g.stroke()}g.restore()}
+ nesne(sp,st){const R=1.9;g.save();g.translate(0,-R);if(st.basDon)g.rotate(st.basDon);if(sp.capraz)capraz(0,-R-1.7,.62,sp.capraz);let goz;if(SPR[NSPR(sp.nesne)]){sprKutu(NSPR(sp.nesne),0,0,R*2.25);goz=GOZ[sp.nesne]||[[-.62,-.1,.5],[.62,-.1,.5]];if(sp.nesne==='fener')parilti(0,.1,R*2.6,'#ffc040',.5)}else goz=(NESNE[sp.nesne]||NESNE.top)(R)||[[-.68,-.12,.52],[.68,-.12,.52]];goz.forEach(([x,y,r,c,ln],i)=>lamba(x,y,r,ln&&st.calis?Math.floor((st.zaman||0)*(sp.hiz||1.4)*3)%goz.length===i:yanik(sp,st,i,goz.length),c||lambaRenk(sp,i),ln?{...st,lens:1}:st));if(!['hoparlor','fener','trafik','yaya','kamera','geri','ekran'].includes(sp.nesne)&&goz[0][1]<0&&!st.duygu){g.strokeStyle='rgba(60,10,10,.8)';g.lineWidth=.12;g.lineCap='round';g.beginPath();g.arc(0,.42,.32,.25,Math.PI-.25);g.stroke()}g.restore()}
 };
 function kollar(sp,st,hy){const n=sp.kol||0;if(!n)return;const A=st.kolA||0,[c1,c2]=SERIT[sp.serit]||SERIT.kirmizi;for(const s of[-1,1])for(let j=0;j<n;j++){const len=4.3-j*.55;let ang=lerp(-1.42+j*.34,-.05-j*.2,A);if(st.dans)ang+=Math.sin((st.zaman||0)*6+j+s)*.38;g.save();g.translate(s*.3,hy);g.scale(s,1);g.rotate(ang);g.fillStyle='#262626';g.beginPath();g.roundRect(-.95,-.33,1.05,.66,.15);g.fill();{const ka=KSPR[sp.serit],im=SPR[ka];if(im){const m=SPM[ka],q=len*1.04/m.w;g.drawImage(im,-.12*len,-m.h*q*.8,m.w*q,m.h*q*1.6)}else serit(0,0,len,0,.34,c1==='#f4f4f2'?'#e8262b':c1,c2==='#161616'?'#161616':'#f6f6f4',6)}const f=Math.floor((st.zaman||0)*(sp.hiz||1.4)*2);lamba(len*.55,0,.17,st.calis&&f%2===0,LAMBA.kirmizi,{});lamba(len*.9,0,.17,st.calis&&f%2===1,LAMBA.kirmizi,{});g.restore()}}
 function bacaklar(L,faz,amp,yon,c1,c2){const hy=-L+Math.abs(Math.sin(faz))*.16*amp;const len=L*.52;for(const ph of[Math.PI,0]){const a=Math.sin(faz+ph)*.5*amp,kn=Math.max(0,Math.sin(faz+ph+1.4))*.95*amp;const hx=ph?-.32:.32;const kx=hx+Math.sin(a)*len*yon,ky=hy+Math.cos(a)*len,fx=kx+Math.sin(a-kn)*len*yon,fy=ky+Math.cos(a-kn)*len;seritS(hx,hy,kx,ky,.46,c1,c2,3);seritS(kx,ky,fx,fy,.46,c1,c2,3);g.fillStyle='#222';g.beginPath();g.arc(kx,ky,.26,0,7);g.fill();const ay='ayakkabi-'+CUR_AYK;if(SPR[ay]){const m=SPM[ay],q=1.25/m.w;g.save();g.translate(fx+.2*yon,fy+.2);if(yon<0)g.scale(-1,1);g.drawImage(SPR[ay],-m.w*q/2,-m.h*q,m.w*q,m.h*q);g.restore()}else{g.beginPath();g.roundRect(fx-.45+.22*yon,fy-.16,.9,.34,.14);g.fill()}}g.fillStyle='#1e1e1e';g.beginPath();g.roundRect(-.62,hy-.36,1.24,.62,.2);g.fill();return hy}
@@ -519,7 +519,7 @@ function sesKur(ac){
   case'zil':{const zo=ZORN[e.ses];if(zo&&OB[zo[0]]){const r0=zo[1]*(e.p||1);const x=orn(zo[0],t,v*.9,o,{rate:r0,d:e.d,dongu:true,fo:.12});if(x&&e.yak){x.gg.gain.cancelScheduledValues(t);x.gg.gain.setValueAtTime(x.k*.08,t);x.gg.gain.linearRampToValueAtTime(x.k,e.yak);x.gg.gain.linearRampToValueAtTime(0,Math.min(t+e.d,e.yak+.45));x.src.playbackRate.setValueAtTime(r0,t);x.src.playbackRate.linearRampToValueAtTime(r0*1.05,e.yak);x.src.playbackRate.linearRampToValueAtTime(r0*.9,e.yak+.3)}break}const Z=ZIL[e.ses]||ZIL.kankan;let i=0;for(let tt=t;tt<t+e.d;tt+=Z.per/(e.hiz||1),i++){let vv=v,p=e.p||1;if(e.yak){if(tt<e.yak){const q=clamp((tt-t)/(e.yak-t),0,1);vv*=.1+.9*q*q;p*=1+.05*q}else{vv*=Math.max(0,1-(tt-e.yak)*2.2);p*=.92}}if(vv>.01)Z.vur(tt,p,vv,o,i)}break}
   case'muzik':{const gg=ac.createGain(),base=v*.55;gg.gain.setValueAtTime(base,t);for(const[a,b]of(e.duck||[])){if(b<t||a>t+e.d)continue;gg.gain.setValueAtTime(base,Math.max(t,a-.15));gg.gain.linearRampToValueAtTime(base*.45,Math.max(t+.001,a));gg.gain.setValueAtTime(base*.45,Math.max(t+.002,b));gg.gain.linearRampToValueAtTime(base,b+.4)}gg.connect(o);
    if(MB.length){const m=MB[(e.seed>>>0)%MB.length],src=ac.createBufferSource();src.buffer=m.b;src.loop=true;const fg=ac.createGain(),k=m.n*1.5;fg.gain.setValueAtTime(0,t);fg.gain.linearRampToValueAtTime(k,t+.6);fg.gain.setValueAtTime(k,Math.max(t+.6,t+e.d-.9));fg.gain.linearRampToValueAtTime(0,t+e.d);src.connect(fg);fg.connect(gg);src.start(t,(((e.seed||1)*7.31)%1)*Math.max(0,m.b.duration-30));src.stop(t+e.d+.05)}else muzik(e,gg);break}
-  case'adim':{const tur=e.tur;let j=0;for(let tt=t;tt<t+e.d;tt+=1/(e.hiz||3),j++){const p=(e.p||1)*(j%2?1.06:.94);
+  case'adim':{const tur=e.tur,ae=window.ADIM_EK&&window.ADIM_EK[tur];let j=0;for(let tt=t;tt<t+e.d;tt+=1/(e.hiz||3),j++){const p=(e.p||1)*(j%2?1.06:.94);if(ae){ae(tt,p,v,o,j,{ac,ton,gur,can});continue}
   if(!tur||tur==='tik')gur(tt,.05,v*.35,o,{tip:'bandpass',f:900,q:1.5});
   else if(tur==='gicirt')ton(tt,1250*p,.09,v*.16,o,'sine',1900*p);
   else if(tur==='boing')ton(tt,190*p,.16,v*.22,o,'sine',520*p);
@@ -531,7 +531,7 @@ function sesKur(ac){
   else if(tur==='step'){gur(tt,.035,v*.4,o,{tip:'highpass',f:2500,q:.8});can(tt,1600*p,v*.05,.05,o,[[1,1]])}
   else if(tur==='lastik')gur(tt,.09,v*.35,o,{tip:'lowpass',f:500*p,f2:200,q:3});
   else if(tur==='kazoo')ton(tt,(j%2?392:330)*p,.12,v*.09,o,'sawtooth');
-  else gur(tt,.05,v*.35,o,{tip:'bandpass',f:900,q:1.5})}break}break;
+  else gur(tt,.05,v*.35,o,{tip:'bandpass',f:900,q:1.5})}break}
   case'whoosh':if(orn('whoosh-kisa',t,v*.9,o,{rate:clamp(1.8/(e.d||.6),.8,2.2)*.9}))break;gur(t,e.d||.6,v*.8,o,{f:400,f2:3000,q:.8,att:(e.d||.6)*.6});break;
   case'poof':if(OB['poof-duman']){orn('poof-duman',t,v*.85,o);orn('poof',t+.02,v*.5,o);break}gur(t,.45,v*.7,o,{tip:'lowpass',f:2200,f2:300});ton(t,320,.12,v*.3,o,'sine',80);break;
   case'pop':if(orn(e.t*7%1<.5?'pop':'pop-mantar',t,v*.75,o,{rate:.92+((e.t*13.7)%1)*.2}))break;ton(t,900,.08,v*.4,o,'sine',220);break;
@@ -550,6 +550,7 @@ function sesKur(ac){
   case'dong':can(t,150,v*.8,2.5,o,[[1,1],[2,.6],[3,.3]]);break;
   case'korna':{const ka=e.tip==='buhar'?'buhar-duduk-kisa':e.tip==='yuk'||e.tip==='gece'?'korna-dizel':'korna-temiz';if(orn(ka,t,v*.85,o,{d:Math.min(e.d+.6,ka==='korna-dizel'?.87:1.9),fo:.25}))break}for(const f of[311,370]){const os=ac.createOscillator();os.type='sawtooth';os.frequency.value=f;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;const gg=ac.createGain();gg.gain.setValueAtTime(0,t);gg.gain.linearRampToValueAtTime(v*.12,t+.06);gg.gain.setValueAtTime(v*.12,t+e.d-.1);gg.gain.linearRampToValueAtTime(0,t+e.d);os.connect(lp);lp.connect(gg);gg.connect(o);os.start(t);os.stop(t+e.d+.05)}break;
   case'tren':{const ka=e.tip==='buhar'?'buhar-tren':e.tip==='hizli'?'tren-hizli':e.tip==='yuk'?'tren-korna-gecis':'tren-kopru';if(OB[ka]){const tp=TEPE[ka]||8;const ofs=Math.max(0,tp-e.d/2),gec=Math.max(0,e.d/2-tp);const pn=ac.createStereoPanner();pn.connect(o);const y=e.yon||1;pn.pan.setValueAtTime(-.85*y,t);pn.pan.linearRampToValueAtTime(.85*y,t+e.d);const x=orn(ka,t+gec,v*1.05,pn,{ofs,d:e.d-gec+.8,fi:.4,fo:1.2});if(x){x.src.playbackRate.setValueAtTime(1.03,t);x.src.playbackRate.linearRampToValueAtTime(.97,t+e.d)}orn('tekerlek',t,v*.35*(e.hiz||.5),pn,{d:e.d,rate:.7+(e.hiz||.5)*.6,dongu:true,fi:.6,fo:.8});break}}{gur(t,e.d,v*.9,o,{tip:'lowpass',f:220,att:Math.min(1,e.d*.3)});const per=.32/(e.hiz||1);for(let tt=t+.1;tt<t+e.d-.1;tt+=per){gur(tt,.05,v*.5,o,{tip:'bandpass',f:400,q:2});gur(tt+per*.18,.05,v*.45,o,{tip:'bandpass',f:380,q:2})}break}
+ default:{const f=window.SES_EK&&window.SES_EK[e.k];if(f)f(e,{ac,o,v,t,ton,gur,can,orn})}
  }}
  return{calis}}
 
@@ -585,7 +586,7 @@ function sesNormal(b){const L=b.getChannelData(0),R=b.getChannelData(1),blk=Math
  const T=.82;for(const d of[L,R])for(let i=0;i<d.length;i++){let x=d[i]*k;const a=Math.abs(x);if(a>T)x=Math.sign(x)*(T+(1-T)*Math.tanh((a-T)/(1-T)));d[i]=x*.97}}
 function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 async function videoUret(o={}){
- const vb=o.bitrate||(EP.kisa?8e6:5e6);let yazQ=Promise.resolve(),hata=null;
+ const vb=o.bitrate||(EP.kisa?12e6:10e6);let yazQ=Promise.resolve(),hata=null;
  const target=new WebMMuxer.StreamTarget({onData:(d,pos)=>{const c=d.slice();yazQ=yazQ.then(()=>window.yaz?window.yaz(b64(c),pos):null)},chunked:true,chunkSize:4*1024*1024});
  let codec='vp09.00.40.08';const cfg=c=>({codec:c,width:W,height:H,bitrate:vb,framerate:FPS});if(!(await VideoEncoder.isConfigSupported(cfg(codec))).supported)codec='vp8';
  const muxer=new WebMMuxer.Muxer({target,video:{codec:codec==='vp8'?'V_VP8':'V_VP9',width:W,height:H,frameRate:FPS},audio:{codec:'A_OPUS',sampleRate:SR,numberOfChannels:2},firstTimestampBehavior:'offset'});
@@ -594,7 +595,7 @@ async function videoUret(o={}){
  const toplamKare=Math.round(TOPLAM*FPS);let kareNo=0;
  for(const p of PARCA){const buf=await sesParca(p);const L=buf.getChannelData(0),Rr=buf.getChannelData(1);const nf=Math.round(p.dur*FPS),bas=Math.round(p.bas*FPS);let sesK=0;const SK=SR;
   const sesGonder=lim=>{while(sesK*SK<L.length&&sesK<lim){const a=sesK*SK,b=Math.min(L.length,a+SK),n=b-a,d=new Float32Array(n*2);d.set(L.subarray(a,b),0);d.set(Rr.subarray(a,b),n);const ad=new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round((bas/FPS+a/SR)*1e6),data:d});ae.encode(ad);ad.close();sesK++}};
-  for(let i=0;i<nf;i++){if(hata)throw hata;const t=(bas+i)/FPS;sesGonder(Math.floor(i/FPS)+2);cizKare(t+.0001);const vf=new VideoFrame(cv,{timestamp:Math.round(t*1e6),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:(kareNo%60)===0});vf.close();kareNo++;
+  for(let i=0;i<nf;i++){if(hata)throw hata;const t=(bas+i)/FPS;sesGonder(Math.floor(i/FPS)+2);cizKare(t+.0001);const vf=new VideoFrame(cv,{timestamp:Math.round(t*1e6),duration:Math.round(1e6/FPS)});ve.encode(vf,{keyFrame:(kareNo%(FPS*2))===0});vf.close();kareNo++;
    if(ve.encodeQueueSize>6)await new Promise(r=>{const f=()=>{if(ve.encodeQueueSize<=3){ve.removeEventListener('dequeue',f);r()}};ve.addEventListener('dequeue',f)});
    if(kareNo%150===0){if(window.ilerleme)window.ilerleme(kareNo/toplamKare);await yazQ}}
   sesGonder(1e9);await yazQ}
@@ -607,4 +608,4 @@ window.bolumYukle=bolumYukle;window.kare=kare;window.kapak=kapak;window.videoUre
  cv.onclick=async()=>{if(calan){calan.close();calan=null;return}const ac=new AudioContext();calan=ac;let i=0;const bas=performance.now();
   const sira=async j=>{if(j>=PARCA.length||calan!==ac)return;const b=await sesParca(PARCA[j]);const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(ac.currentTime+Math.max(0,PARCA[j].bas-(performance.now()-bas)/1000));sira(j+1)};sira(0);
   const dongu=()=>{if(calan!==ac)return;const t=(performance.now()-bas)/1000;if(t>=TOPLAM)return;cizKare(t);requestAnimationFrame(dongu)};dongu()}})();
-</script><script src="sahneler.js"></script></body></html>
+</script><script src="sahneler.js"></script><script src="duygular.js"></script></body></html>

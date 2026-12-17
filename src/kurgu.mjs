@@ -35,8 +35,23 @@ export const OLAYLAR = {
   dusme: 'GAG: while walking, one of the cast slips and falls flat with spinning stars, the others laugh, it gets up embarrassed and rings',
   sekil: 'the leader suddenly transforms with a magic poof into a weird new shape (lamp ring, tower, rainbow, object head) and rings a new strange alarm',
   buyume: 'the leader grows bigger and bigger in three pops into a giant, its alarm gets deeper, stomp',
-  final: 'GRAND FINALE: everyone lines up, dances, alarm chorus wave, confetti (always the last scene of a story)'
+  final: 'GRAND FINALE: everyone lines up, dances, alarm chorus wave, confetti (always the last scene of a story)',
+  dere: 'MISHAP: a pond blocks the path; everyone jumps over it but the last one falls in — SPLASH, bubbles, it climbs out soaking wet, shivers, cries and sneezes; friends laugh, then hug it and it shakes off the water like a dog',
+  yanma: 'MISHAP: a campfire; one character backs into it and its bottom catches fire — it screams and runs around in panic until a friend throws water: sizzle, steam, it stands there black with soot, coughs, then shakes itself clean',
+  islanma: 'MISHAP: a tiny grumpy rain cloud follows only ONE character and rains on it wherever it goes; it gets soaked and cries while the others laugh; a friend opens an umbrella and the cloud turns into a rainbow',
+  kavga: 'SLAPSTICK FIGHT: two characters bump into each other, get angry (steam, red faces), one bonks the other with a giant toy hammer, then a cartoon dust-cloud fight full of POW stars and bonk/slap sounds; both end up dizzy with bumps and band-aids, cry, then make up with a hug (kadro needs 2+)',
+  korku: 'SCARE: in a dim place a giant scary shadow rises; everyone screams, jumps out of their skin and runs away, then tiptoes back — the shadow was made by a tiny cute character ("yeni" joins, optional)',
+  agla: 'SAD → HAPPY: the wind steals one character\'s balloon; it cries a fountain of tears; a friend does a silly dance to cheer it up and another makes three new balloons appear',
+  carpma: 'GAG: walking while looking back at friends, the hero smacks into a stop-sign pole, slides down dizzy with a big bump; then a second friend does exactly the same (running gag)',
+  ari: 'ACTION: a bee swarm buzzes around one character, stings its head (big bump), chases it screaming back and forth until the hero\'s loud alarm scares the bees away'
 };
+// karakterlerin o sahnedeki yürüyüş stili (motor: render/duygular.js STILLER)
+export const STILLER = {
+  normal: 'normal walk', mars: 'proud march with high knees', sinsi: 'tiptoe sneaking', paytak: 'duck waddle', sek: 'happy hop-skip',
+  geri: 'moonwalk', sallan: 'dizzy wobble', kos: 'fast run', topal: 'limping'
+};
+export const STIL_IDLERI = Object.keys(STILLER);
+export const DUYGU_OLAYLARI = ['dere', 'yanma', 'islanma', 'kavga', 'korku', 'agla', 'carpma', 'ari', 'dusme', 'muz', 'domino', 'delik'];
 // hikâyeler içinde kullanılabilen eski tipler (kısa sürümleri)
 export const ESKI_OLAYLAR = {
   muz: 'GAG: crossings slip on banana peels one by one', domino: 'GAG: a sneeze knocks the line over like dominoes against a giant',
@@ -71,7 +86,13 @@ export const HIKAYELER = {
   firar: 'A naughty crossing sneaks away from the depot, the others chase it through the city and bring it back',
   spor_gunu: 'Sports day: running, trampoline, domino race and a stadium medal finale',
   muze_gecesi: 'Night at the museum: exhibits come to life and join the friends',
-  deniz_tatili: 'Beach holiday: seaside platform, harbor, lighthouse, slips in the sand, sunset dance'
+  deniz_tatili: 'Beach holiday: seaside platform, harbor, lighthouse, slips in the sand, sunset dance',
+  felaket_gunu: 'Everything goes wrong today: pond splash, burnt bottom, a rain cloud and a bee chase — but the friends always help, and it ends in a big party',
+  kavga_dostluk: 'Two crossings who cannot stand each other bump, fight in a dust cloud, get bumps and band-aids, cry, and finally become best friends',
+  kamp_gecesi: 'Camping trip: crossing a pond, a campfire accident, spooky shadows in the forest, then songs around the fire',
+  korkunc_ev: 'A spooky adventure: scary shadows and screams in dark places that always turn out to be tiny cute friends',
+  aglayan_minik: 'The smallest crossing cries about everything (lost balloon, rain cloud, a fall); the friends find funny ways to make it laugh',
+  ari_macerasi: 'A flower-field trip goes wrong when bees chase everyone; screams, a pond splash, a pole bonk, then a honey party'
 };
 export const HIKAYE_IDLERI = Object.keys(HIKAYELER);
 
@@ -91,7 +112,7 @@ function sahneOnar(s, i, hs, onceki) {
   if (!kadro.length) kadro = [KARAKTER_IDLERI[hs % KARAKTER_IDLERI.length]];
   const eski = Object.keys(ESKI_OLAYLAR).includes(olay);
   return {
-    tip: eski ? olay : 'hikaye', olay, arkaplan, kadro, yeni, arac: ARACLAR.includes(s?.arac) ? s.arac : null,
+    tip: eski ? olay : 'hikaye', olay, arkaplan, kadro, yeni, arac: ARACLAR.includes(s?.arac) ? s.arac : null, stil: STIL_IDLERI.includes(s?.stil) ? s.stil : null,
     hseed: hs, hedef: 13, seed: (hs + i * 1013) % 1e9
   };
 }
@@ -132,7 +153,7 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
   }));
   const shortlar = shortHam.map((s, i) => {
     const h = hikayeler[Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0))] || hikayeler[0];
-    const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3 })[x.olay] || 1;
+    const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3, dere: 5, yanma: 5, kavga: 5, ari: 5, korku: 4, islanma: 4, agla: 4, carpma: 4 })[x.olay] || 1;
     const sec = [...orta].sort((a, c) => puan(c) - puan(a)).slice(0, 3);
     const sahne = [h.sahneler[0], ...orta.filter(x => sec.includes(x)), h.sahneler.at(-1)].map(x => ({ ...x }));
     return { baslik_en: metin(s?.baslik_en, 70) || metin(b.baslik_en, 70) || 'Railroad Crossing Adventure', ep: { kisa: true, parcalar: sahne } };
@@ -157,28 +178,41 @@ const sec = (R, a) => a[Math.floor(R() * a.length)];
 const karistir = (R, a) => [...a].sort(() => R() - .5);
 // her türün sahne iskeleti (K=katılım, D=gag, A=araç...)
 const ISKELET = {
-  toplanma: ['yuru', 'katil', 'katil', 'dusme', 'katil', 'binis', 'katil', 'katil', 'final'],
-  yol_tripi: ['yuru', 'katil', 'binis', 'binis', 'dusme', 'binis', 'katil', 'tren', 'final'],
-  portal_macera: ['yuru', 'katil', 'portal', 'yuru', 'katil', 'dusme', 'portal', 'hediye', 'final'],
-  hediye_gunu: ['yuru', 'hediye', 'dusme', 'hediye', 'binis', 'hediye', 'sekil', 'final'],
-  dev_olmak: ['yuru', 'katil', 'buyume', 'dusme', 'sekil', 'katil', 'buyume', 'final'],
-  kaygan_gun: ['yuru', 'muz', 'katil', 'dusme', 'delik', 'katil', 'domino', 'final'],
-  tren_kacisi: ['yuru', 'katil', 'kovala', 'tren', 'binis', 'kovala', 'katil', 'final'],
-  tuhaf_sekiller: ['yuru', 'sekil', 'katil', 'sekil', 'portal', 'sekil', 'hediye', 'final'],
-  spor_gunu: ['yuru', 'katil', 'trambolin', 'dusme', 'katil', 'domino', 'binis', 'final']
+  toplanma: ['yuru', 'katil', 'carpma', 'katil', 'dere', 'binis', 'katil', 'agla', 'final'],
+  yol_tripi: ['yuru', 'katil', 'binis', 'yanma', 'binis', 'islanma', 'katil', 'tren', 'final'],
+  portal_macera: ['yuru', 'katil', 'portal', 'korku', 'katil', 'dusme', 'portal', 'hediye', 'final'],
+  hediye_gunu: ['yuru', 'hediye', 'agla', 'hediye', 'kavga', 'hediye', 'sekil', 'final'],
+  dev_olmak: ['yuru', 'katil', 'buyume', 'kavga', 'sekil', 'carpma', 'buyume', 'final'],
+  kaygan_gun: ['yuru', 'muz', 'katil', 'dere', 'delik', 'katil', 'carpma', 'final'],
+  tren_kacisi: ['yuru', 'katil', 'kovala', 'korku', 'binis', 'kovala', 'katil', 'final'],
+  tuhaf_sekiller: ['yuru', 'sekil', 'katil', 'islanma', 'portal', 'sekil', 'ari', 'final'],
+  spor_gunu: ['yuru', 'katil', 'trambolin', 'carpma', 'katil', 'kavga', 'binis', 'final'],
+  felaket_gunu: ['yuru', 'dere', 'katil', 'yanma', 'islanma', 'ari', 'katil', 'final'],
+  kavga_dostluk: ['yuru', 'katil', 'kavga', 'carpma', 'agla', 'katil', 'kavga', 'final'],
+  kamp_gecesi: ['yuru', 'dere', 'katil', 'yanma', 'korku', 'katil', 'final'],
+  korkunc_ev: ['yuru', 'korku', 'katil', 'carpma', 'korku', 'dusme', 'final'],
+  aglayan_minik: ['yuru', 'agla', 'katil', 'islanma', 'dusme', 'hediye', 'final'],
+  ari_macerasi: ['yuru', 'katil', 'ari', 'dere', 'katil', 'carpma', 'final']
 };
 const MEKAN_TERCIH = {
   yol_tripi: ['mekan-yaya-gecidi', 'mekan-neon', 'mekan-benzinlik', 'mekan-tapinak', 'mekan-col-vaha', 'mekan-ciftlik', 'mekan-fuji'],
   portal_macera: ['mekan-ay', 'mekan-buz-magara', 'mekan-bulut', 'mekan-orman', 'mekan-volkan', 'uzay', 'su-alti'],
   spor_gunu: ['mekan-stadyum', 'mekan-oyun-parki', 'mekan-okul'],
-  kaygan_gun: ['mekan-yagmurlu', 'mekan-supermarket', 'mekan-avm-merdiven', 'mekan-sakura-sokak']
+  kaygan_gun: ['mekan-yagmurlu', 'mekan-supermarket', 'mekan-avm-merdiven', 'mekan-sakura-sokak'],
+  kamp_gecesi: ['mekan-orman', 'orman-yol', 'mekan-kopru', 'mekan-ciftlik', 'mekan-fuji'],
+  korkunc_ev: ['mekan-muze', 'mekan-kale', 'mekan-neon', 'mekan-buz-magara', 'mekan-kutuphane'],
+  ari_macerasi: ['mekan-cicek-tarla', 'mekan-ciftlik', 'mekan-sakura-sokak', 'mekan-oyun-parki'],
+  felaket_gunu: ['mekan-kopru', 'mekan-orman', 'mekan-yagmurlu', 'mekan-cicek-tarla']
 };
 const BASLIKLAR = {
   toplanma: ['仲間が集まる踏切カンカン', 'One Lonely Crossing Finds LOTS of Friends!'], yol_tripi: ['トラックで旅する踏切たち', 'Railroad Crossings Ride a Truck Around the World!'],
   portal_macera: ['異次元の扉に吸い込まれた踏切', 'Crossings Sucked Into a Magic Portal!'], hediye_gunu: ['ナゾのプレゼント箱', 'Mystery Gift Boxes With Surprise Crossings Inside!'],
   dev_olmak: ['大きくなりたい踏切カンカン', 'The Tiny Crossing Who Wanted to Be GIANT!'], kaygan_gun: ['ツルツル転ぶ踏切の一日', 'The Clumsiest Day for Railroad Crossings!'],
   tren_kacisi: ['電車から逃げる踏切たち', 'RUN! The Train Keeps Coming!'], tuhaf_sekiller: ['ヘンテコな形の踏切大特集', 'Weird Shapes & Funny Sounds Crossing Special!'],
-  spor_gunu: ['踏切カンカン運動会', 'Railroad Crossing Sports Day!']
+  spor_gunu: ['踏切カンカン運動会', 'Railroad Crossing Sports Day!'],
+  felaket_gunu: ['ついてない踏切の一日', 'The Unluckiest Day Ever! Splash, Fire & Bees!'], kavga_dostluk: ['ケンカする踏切カンカン', 'Railroad Crossing Fight… Then Best Friends!'],
+  kamp_gecesi: ['踏切たちのキャンプ', 'Camping Gone Wrong! Railroad Crossing Campfire'], korkunc_ev: ['こわいかげの正体は？', 'Scary Shadow! Who Is It?'],
+  aglayan_minik: ['泣き虫ちび踏切', 'The Little Crossing Who Cries a LOT!'], ari_macerasi: ['ハチに追いかけられた踏切', 'RUN! Bees Are Chasing the Railroad Crossings!']
 };
 
 export function yedekKurgu(seed = Date.now(), gecmis = [], hikayeSayisi = 4) {
@@ -192,7 +226,7 @@ export function yedekKurgu(seed = Date.now(), gecmis = [], hikayeSayisi = 4) {
     const sahneler = ISKELET[tur].map(olay => {
       let arkaplan = mekanlar.find(m => m !== son && (['kovala', 'tren'].includes(olay) ? m.startsWith('ray-') : true)) || sec(R, MEKAN_IDLERI);
       mekanlar.splice(mekanlar.indexOf(arkaplan), 1); son = arkaplan;
-      const s = { olay, arkaplan, kadro: [...kadro] };
+      const s = { olay, arkaplan, kadro: [...kadro], stil: R() < .6 ? sec(R, STIL_IDLERI) : null };
       if (['katil', 'hediye'].includes(olay)) { s.yeni = havuz.pop(); kadro = [...kadro, s.yeni].slice(-6) }
       if (olay === 'binis') s.arac = sec(R, ARACLAR);
       return s;
