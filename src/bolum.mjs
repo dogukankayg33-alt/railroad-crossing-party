@@ -52,7 +52,7 @@ const CEKIRDEK_ETIKET = ['railroad crossing', '踏切アニメ', 'fumikiri', 'ra
 const GENIS_ETIKET = ['train cartoon for kids', 'trains for kids', 'funny trains', 'level crossing', 'train crossing', 'ふみきり', '電車 アニメ', 'perlintasan kereta api', 'kartun kereta api', 'paso a nivel', 'passagem de nível', 'road signs for kids', 'kids cartoon'];
 export function etiketKirp(list) {
   let n = 0;
-  return [...new Set(list.map(t => String(t).trim()).filter(Boolean))].filter(t => (n += t.length + (t.includes(' ') ? 3 : 1)) <= 490);
+  return [...new Set(list.map(t => String(t).trim()).filter(Boolean))].filter(t => (n += t.length + (t.includes(' ') ? 3 : 1)) <= 450);
 }
 const etiketler = (ep, ...ozel) => etiketKirp([...CEKIRDEK_ETIKET, ...ozel, ...(ep.etiketler || []).slice(0, 6), ...GENIS_ETIKET]);
 const hashtag = t => '#' + String(t).normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '');

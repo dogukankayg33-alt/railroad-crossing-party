@@ -21,7 +21,7 @@ export async function youtubeYukle(dosya, { baslik, aciklama, etiketler }, { kis
   const boyut = fs.statSync(dosya).size;
   const gizlilik = ['public', 'unlisted', 'private'].includes(process.env.YT_GIZLILIK) ? process.env.YT_GIZLILIK : 'public';
   const meta = {
-    snippet: { title: baslik, description: aciklama, tags: etiketler, categoryId: '1', defaultLanguage: 'en', defaultAudioLanguage: 'zxx' }, // zxx: sözsüz içerik, her dilde önerilebilir
+    snippet: { title: baslik, description: aciklama, tags: etiketler, categoryId: '1', defaultLanguage: 'en' },
     status: { privacyStatus: gizlilik, selfDeclaredMadeForKids: true, embeddable: true }
   };
   const bas = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
