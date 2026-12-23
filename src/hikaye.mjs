@@ -2,7 +2,7 @@
 // Yapı: video = birkaç kısa hikâye; hikâye = kahraman + yolculuk + katılan arkadaşlar + şakalar + final.
 import Anthropic from '@anthropic-ai/sdk';
 import { KARAKTERLER, KARAKTER_IDLERI } from './katalog.mjs';
-import { MEKANLAR, MEKAN_IDLERI, OLAYLAR, ESKI_OLAYLAR, HIKAYELER, HIKAYE_IDLERI, STILLER, STIL_IDLERI, DUYGU_OLAYLARI } from './kurgu.mjs';
+import { MEKANLAR, MEKAN_IDLERI, OLAYLAR, ESKI_OLAYLAR, HIKAYELER, HIKAYE_IDLERI, STILLER, STIL_IDLERI, DUYGU_OLAYLARI, SES_OLAYLARI, SES_HIKAYELERI } from './kurgu.mjs';
 
 const SAHNE = {
   type: 'object', additionalProperties: false,
@@ -46,6 +46,7 @@ What works in this genre (studied from the most-watched channel of the genre):
 - The PLACE changes every scene (~10-13 s): the hero travels door → bridge → elevator → station → mountain → school… Real-world variety keeps kids watching.
 - Accumulation: 1 → 2 → 3 … friends; the final scene is a big colorful crowd.
 - Vehicles (truck roof, bus, train), magic portals, gift boxes, transformations into weird shapes, slapstick falls.
+- SOUNDS ARE THE STAR: the channel's most-watched video (thousands of views from 踏切 sound-collection viewers) was a story about a speaker crossing starting an alarm band. Kids love strange alarms, funny footsteps, sound mix-ups and alarm concerts.
 - BIG EMOTIONS and silly mishaps: crying fountains of tears, screaming, splashing into water, a burnt bottom, being soaked by a rain cloud, cartoon dust-cloud fights with bonk sounds, bee chases. Kids laugh hardest at these, and every one of them ends happily.
 
 A fixed animation engine renders everything. For each scene you choose: "olay" (what happens), "arkaplan" (the place), "kadro" (who is already there, the hero first), "yeni" (the character that joins in this scene, or ""), "arac" (vehicle for "binis", or ""), "stil" (how the cast walks in this scene).
@@ -70,6 +71,7 @@ Rules:
 - "hikayeler": exactly the number of stories the user asks for, each a DIFFERENT story type with a different hero, and different from the recent days listed by the user.
 - Each story: 11 to 14 scenes. First scene introduces the hero ("yuru" or "katil"). Last scene is "final". Never the same "olay" twice in a row; use at least 5 different events per story; include at least 2 gags (dusme, muz, delik, domino, kovala) and at least one surprise (portal, hediye, sekil, buyume, binis).
 - Every story needs AT LEAST 3 mishap/emotion scenes from: ${DUYGU_OLAYLARI.join(', ')} — spread through the story, each one different. Never the same event twice in a row; no event more than twice in a story; prefer events the recent days did not use.
+- SOUND FOCUS: at least ONE story per video must be a sound story (types: ${SES_HIKAYELERI.join(', ')}) and EVERY story must contain at least one sound scene from: ${SES_OLAYLARI.join(', ')}. Sound stories should name the sound in their titles (alarm, sounds, band, loud, カンカン, 音, サイレン).
 - Vary "stil" from scene to scene so the walking always looks different ("kos" for chases, "sinsi" for spooky places, "sallan" after a fall, "mars" for proud moments…).
 - Places must follow the story logically (a road trip moves through road places, a portal leads to a strange world, a school day happens at school, playground, stadium…). Never repeat a place inside a story.
 - "kadro" grows: whoever joined ("yeni") is in "kadro" of the later scenes. Max 6 characters per scene. Mix classic crossings, real road signs (dur, ucgen, trafik, elmas, hiz, okkutu…) and funny object/fruit heads.

@@ -79,7 +79,7 @@ a{color:#174fae;text-underline-offset:3px}
 <script>
 const $=s=>document.querySelector(s);
 const el=(t,o={},...c)=>{const e=document.createElement(t);for(const[k,v]of Object.entries(o))k in e&&k!=='list'?e[k]=v:e.setAttribute(k,v);e.append(...c.filter(x=>x!=null));return e};
-const TUR={uzun:'Uzun video',hikaye:'Tek hikâye videosu',short:'Shorts'};
+const TUR={uzun:'Uzun video',hikaye:'Tek hikâye videosu',short:'Shorts',derleme:'Derleme (総集編)'};
 const gun=t=>new Date(t+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
 const dk=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`;
 let D=null,anahtar='',bTut='';
@@ -99,7 +99,7 @@ function bildirim(){
   $('#bildirimler').replaceChildren(...[yerel&&kutu(yerel,1),D?.hata&&kutu('İşlem tamamlanamadı: '+D.hata,1,()=>iste('hatayiKapat',{})),D?.uyari&&kutu(D.uyari,0,()=>iste('hatayiKapat',{}))].filter(Boolean));
 }
 function calisiyor(){
-  const h=D.is.tur==='hazirla',ad=h?[['plan','Hikâyeler yazılıyor'],['uzun','Uzun video çiziliyor'],['hikaye','Hikâye videosu çiziliyor'],['short','Shorts çiziliyor']]:D.paket.videolar.filter(v=>v.secili).map(v=>['yukle-'+v.tur,TUR[v.tur]+' yükleniyor']);
+  const h=D.is.tur==='hazirla',ad=h?[['plan','Hikâyeler yazılıyor'],['uzun','Uzun video çiziliyor'],['hikaye','Hikâye videosu çiziliyor'],['short','Shorts çiziliyor'],['derleme','Derleme videosu çiziliyor (~1 saat)']]:D.paket.videolar.filter(v=>v.secili).map(v=>['yukle-'+v.tur,TUR[v.tur]+' yükleniyor']);
   const pay=h?{plan:15,uzun:60,hikaye:15,short:10}:null,i=Math.max(0,ad.findIndex(a=>a[0]===D.is.asama));
   const y=h?ad.slice(0,i).reduce((t,a)=>t+pay[a[0]],0)+pay[ad[i][0]]*D.is.yuzde/100:i/ad.length*100;
   if(!$('#kol')){
@@ -129,7 +129,8 @@ function bos(){
   const b=D.gecmis.filter(g=>g.tarih===D.bugun);
   $('#sahne').replaceChildren(el('h1',{textContent:b.length?'Bugünün videoları yayında':'Bugünün videoları henüz hazır değil'}),
     el('p',{textContent:b.length?'Yeni set için yarın tekrar gel. İstersen bugün bir set daha hazırlayabilirsin, yine onayını bekler.':'Yeni hikâyeler yazılır, uzun video, hikâye videosu ve Shorts bu bilgisayarda çizilir. Sen izleyip onaylamadan hiçbir şey yayınlanmaz.'}),
-    ...(b.length?[el('div',{className:'linkler'},...b.flatMap(linkler))]:[]),dugme(b.length?'Bir set daha hazırla':'Videoları hazırla',()=>iste('hazirla',{}),b.length?'ikincil':'ana'));
+    ...(b.length?[el('div',{className:'linkler'},...b.flatMap(linkler))]:[]),dugme(b.length?'Bir set daha hazırla':'Videoları hazırla',()=>iste('hazirla',{}),b.length?'ikincil':'ana'),
+    el('p',{textContent:'Haftada bir: geçmiş hikâyelerden 30 dakikalık derleme. İzlenme saatini (para kazanma şartı) en hızlı bu artırır.'}),dugme('30 dk derleme hazırla',()=>iste('hazirla',{derleme:true}),'ikincil'));
 }
 function ciz(){
   bildirim();if(!D)return;

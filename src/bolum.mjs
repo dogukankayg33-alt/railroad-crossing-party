@@ -79,6 +79,31 @@ export function uzunMeta(ep) {
   return { baslik, aciklama, etiketler: etiketler(ep, 'railroad crossing compilation') };
 }
 
+// 30+ dk derleme: TV'de izleyen çocuklar için izlenme süresi (YouTube İş Ortağı şartı 4.000 saat)
+export function derlemeMeta(d) {
+  const dk = Math.round(d.dakika);
+  let baslik = `【踏切アニメ総集編】${d.adlar.length}話 ${dk}分 🚦 Railroad Crossing Stories Collection | ${d.vurgu}`;
+  if (baslik.length > 100) baslik = `【踏切アニメ総集編】${dk}分 🚦 Railroad Crossing Stories Collection`.slice(0, 100);
+  const aciklama = [
+    `${d.adlar.length} wordless railroad crossing stories in one ${dk}-minute collection — funny alarm sounds, slips, splashes, surprises and big finales! 🚦🚃`,
+    '踏切カンカンたちのお話を一気に見られる総集編！', SOZSUZ, '', COK_DILLI, '', ABONE, '',
+    hashtagSatiri(['#railroadcrossing', '#踏切アニメ', '#fumikiri'], { etiketler: ['railroad crossing compilation'] })
+  ].join('\n');
+  return { baslik, aciklama, etiketler: etiketKirp([...CEKIRDEK_ETIKET, 'railroad crossing compilation', '踏切 総集編', 'fumikiri collection', 'railroad crossing sounds', '踏切 音', ...GENIS_ETIKET]) };
+}
+
+// YouTube bölümleri (chapters): ilk satır 0:00, en az 3 bölüm, her biri ≥10 sn. Açıklamada hashtag satırının üstüne eklenir.
+const zaman = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, n = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${n}` : `${m}:${n}` };
+export function bolumIsaretleri(meta, parcalar, sureler, adlar) {
+  const baslar = []; let t = 0, yeni = true;
+  parcalar.forEach((p, i) => { if (yeni) baslar.push(t); yeni = p.olay === 'final'; t += sureler[i] || 0 });
+  if (baslar.length < 3 || baslar.length !== adlar.length) return meta;
+  if (baslar.some((b, i) => (baslar[i + 1] ?? t) - b < 10)) return meta;
+  const satir = baslar.map((b, i) => `${zaman(b)} ${adlar[i]}`);
+  const L = meta.aciklama.split('\n'); L.splice(L.length - 1, 0, '📖 Stories:', ...satir, '');
+  return { ...meta, aciklama: L.join('\n').slice(0, 4900) };
+}
+
 export function hikayeMeta(h, ep) {
   const jp = jpTemiz(h.ad_jp) ? `【踏切アニメ】${jpTemiz(h.ad_jp)} 🚦 ` : '【踏切アニメ】';
   let baslik = `${jp}${h.ad}`;

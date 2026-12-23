@@ -43,14 +43,19 @@ export const OLAYLAR = {
   korku: 'SCARE: in a dim place a giant scary shadow rises; everyone screams, jumps out of their skin and runs away, then tiptoes back — the shadow was made by a tiny cute character ("yeni" joins, optional)',
   agla: 'SAD → HAPPY: the wind steals one character\'s balloon; it cries a fountain of tears; a friend does a silly dance to cheer it up and another makes three new balloons appear',
   carpma: 'GAG: walking while looking back at friends, the hero smacks into a stop-sign pole, slides down dizzy with a big bump; then a second friend does exactly the same (running gag)',
+  konser: 'SOUND SHOW: the lights go down on a stage; each character plays a solo with its own alarm (or a funny instrument sound) under a spotlight with floating music notes, then everyone plays together to a beat, colored spotlights, jumping, confetti',
+  sesdegis: 'SOUND SWAP GAG: the hero tries to ring but silly sounds come out instead (a duck quack, a cat meow, a dog bark, a cuckoo, a clown horn…); everyone laughs, the hero gets angry and steams, a friend does magic and the real alarm comes back',
+  yaris: 'LOUDEST ALARM CONTEST: the friends take turns ringing louder and louder with growing sound waves; the last one rings SO loud that a boom blows everyone backwards, they fall dizzy, then all laugh together',
   ari: 'ACTION: a bee swarm buzzes around one character, stings its head (big bump), chases it screaming back and forth until the hero\'s loud alarm scares the bees away'
 };
 // karakterlerin o sahnedeki yürüyüş stili (motor: render/duygular.js STILLER)
 export const STILLER = {
-  normal: 'normal walk', mars: 'proud march with high knees', sinsi: 'tiptoe sneaking', paytak: 'duck waddle', sek: 'happy hop-skip',
+  normal: 'normal walk', mars: 'proud march with high knees', robot: 'stiff robot steps with servo sounds', tapdans: 'tap dance with clicking feet', tavsan: 'bunny hops on a spring', kaykay: 'gliding along as if skating', sinsi: 'tiptoe sneaking', paytak: 'duck waddle', sek: 'happy hop-skip',
   geri: 'moonwalk', sallan: 'dizzy wobble', kos: 'fast run', topal: 'limping'
 };
 export const STIL_IDLERI = Object.keys(STILLER);
+export const SES_OLAYLARI = ['konser', 'sesdegis', 'yaris'];
+export const SES_HIKAYELERI = ['alarm_bandosu', 'ses_yarismasi', 'ses_karisikligi', 'hayvan_sesleri', 'muzik_kutusu', 'siren_kurtarma', 'yanki_magarasi'];
 export const DUYGU_OLAYLARI = ['dere', 'yanma', 'islanma', 'kavga', 'korku', 'agla', 'carpma', 'ari', 'dusme', 'muz', 'domino', 'delik'];
 // hikâyeler içinde kullanılabilen eski tipler (kısa sürümleri)
 export const ESKI_OLAYLAR = {
@@ -92,7 +97,18 @@ export const HIKAYELER = {
   kamp_gecesi: 'Camping trip: crossing a pond, a campfire accident, spooky shadows in the forest, then songs around the fire',
   korkunc_ev: 'A spooky adventure: scary shadows and screams in dark places that always turn out to be tiny cute friends',
   aglayan_minik: 'The smallest crossing cries about everything (lost balloon, rain cloud, a fall); the friends find funny ways to make it laugh',
-  ari_macerasi: 'A flower-field trip goes wrong when bees chase everyone; screams, a pond splash, a pole bonk, then a honey party'
+  ari_macerasi: 'A flower-field trip goes wrong when bees chase everyone; screams, a pond splash, a pole bonk, then a honey party',
+  alarm_bandosu: 'SOUND STORY: a crossing with a speaker or a bell starts an alarm band; it collects musicians with the funniest alarms, survives a sound mix-up and a loudest-alarm contest, and gives a huge concert',
+  ses_yarismasi: 'SOUND STORY: a talent show for alarms; every contestant rings louder and stranger, there are bonks and falls, and everyone wins on stage',
+  ses_karisikligi: 'SOUND STORY: a magic sneeze swaps everybody\'s sounds; the big tower crossing squeaks like a duck, the tiny one booms like a gong; chaos and laughter until the sounds come back',
+  hayvan_sesleri: 'SOUND STORY: on the farm the crossings start sounding like animals (moo, quack, woof, ribbit, cuckoo); they chase the funny sounds and end with an animal-sound concert',
+  muzik_kutusu: 'SOUND STORY: a lullaby night; a music-box crossing gets scared in the dark, cries, and the friends make the gentlest alarm concert to cheer it up',
+  siren_kurtarma: 'SOUND STORY: police, fire and ambulance sirens race to help: a campfire, a rain cloud, a pond; the loudest siren saves the day',
+  yanki_magarasi: 'SOUND STORY: in an echo cave every alarm comes back strange and louder; spooky shadows, sound swaps and a loudest-alarm contest',
+  dogum_gunu: 'A birthday party: gift boxes with new friends, a lost balloon, a cake gag and a birthday concert',
+  sihirbaz_sov: 'A magic show: transformations, sound swaps, growing giants and a portal trick that goes wrong',
+  saklambac: 'Hide and seek: friends hide in strange places, scary shadows, pole bonks and splashes, then everybody is found',
+  kar_gunu: 'Snow day: skating, slips, a snowball fight, a soaking and a warm concert at the end'
 };
 export const HIKAYE_IDLERI = Object.keys(HIKAYELER);
 
@@ -153,7 +169,7 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
   }));
   const shortlar = shortHam.map((s, i) => {
     const h = hikayeler[Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0))] || hikayeler[0];
-    const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3, dere: 5, yanma: 5, kavga: 5, ari: 5, korku: 4, islanma: 4, agla: 4, carpma: 4 })[x.olay] || 1;
+    const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3, dere: 5, yanma: 5, kavga: 5, ari: 5, konser: 5, sesdegis: 5, yaris: 5, korku: 4, islanma: 4, agla: 4, carpma: 4 })[x.olay] || 1;
     const sec = [...orta].sort((a, c) => puan(c) - puan(a)).slice(0, 3);
     const sahne = [h.sahneler[0], ...orta.filter(x => sec.includes(x)), h.sahneler.at(-1)].map(x => ({ ...x }));
     return { baslik_en: metin(s?.baslik_en, 70) || metin(b.baslik_en, 70) || 'Railroad Crossing Adventure', ep: { kisa: true, parcalar: sahne } };
@@ -192,7 +208,18 @@ const ISKELET = {
   kamp_gecesi: ['yuru', 'dere', 'katil', 'yanma', 'korku', 'katil', 'final'],
   korkunc_ev: ['yuru', 'korku', 'katil', 'carpma', 'korku', 'dusme', 'final'],
   aglayan_minik: ['yuru', 'agla', 'katil', 'islanma', 'dusme', 'hediye', 'final'],
-  ari_macerasi: ['yuru', 'katil', 'ari', 'dere', 'katil', 'carpma', 'final']
+  ari_macerasi: ['yuru', 'katil', 'ari', 'dere', 'katil', 'carpma', 'final'],
+  alarm_bandosu: ['yuru', 'katil', 'sesdegis', 'katil', 'yaris', 'binis', 'katil', 'konser', 'final'],
+  ses_yarismasi: ['yuru', 'katil', 'yaris', 'carpma', 'katil', 'sesdegis', 'konser', 'final'],
+  ses_karisikligi: ['yuru', 'sesdegis', 'katil', 'dusme', 'sesdegis', 'hediye', 'konser', 'final'],
+  hayvan_sesleri: ['yuru', 'sesdegis', 'katil', 'ari', 'dere', 'katil', 'konser', 'final'],
+  muzik_kutusu: ['yuru', 'katil', 'korku', 'agla', 'hediye', 'konser', 'final'],
+  siren_kurtarma: ['yuru', 'binis', 'yanma', 'katil', 'islanma', 'yaris', 'binis', 'final'],
+  yanki_magarasi: ['yuru', 'portal', 'korku', 'sesdegis', 'katil', 'yaris', 'final'],
+  dogum_gunu: ['yuru', 'katil', 'hediye', 'agla', 'hediye', 'kavga', 'konser', 'final'],
+  sihirbaz_sov: ['yuru', 'sekil', 'sesdegis', 'hediye', 'buyume', 'portal', 'final'],
+  saklambac: ['yuru', 'katil', 'korku', 'carpma', 'dere', 'katil', 'dusme', 'final'],
+  kar_gunu: ['yuru', 'katil', 'dusme', 'kavga', 'islanma', 'konser', 'final']
 };
 const MEKAN_TERCIH = {
   yol_tripi: ['mekan-yaya-gecidi', 'mekan-neon', 'mekan-benzinlik', 'mekan-tapinak', 'mekan-col-vaha', 'mekan-ciftlik', 'mekan-fuji'],
@@ -202,6 +229,11 @@ const MEKAN_TERCIH = {
   kamp_gecesi: ['mekan-orman', 'orman-yol', 'mekan-kopru', 'mekan-ciftlik', 'mekan-fuji'],
   korkunc_ev: ['mekan-muze', 'mekan-kale', 'mekan-neon', 'mekan-buz-magara', 'mekan-kutuphane'],
   ari_macerasi: ['mekan-cicek-tarla', 'mekan-ciftlik', 'mekan-sakura-sokak', 'mekan-oyun-parki'],
+  alarm_bandosu: ['mekan-konser', 'mekan-stadyum', 'mekan-neon', 'mekan-okul'], ses_yarismasi: ['mekan-konser', 'mekan-stadyum', 'mekan-oyun-parki'],
+  ses_karisikligi: ['mekan-lunapark', 'mekan-kale', 'mekan-konser'], hayvan_sesleri: ['mekan-ciftlik', 'mekan-cicek-tarla', 'mekan-orman'],
+  muzik_kutusu: ['mekan-ev', 'mekan-kutuphane', 'mekan-sakura-sokak', 'mekan-konser'], siren_kurtarma: ['mekan-itfaiye', 'mekan-hastane', 'mekan-yaya-gecidi', 'mekan-orman'],
+  yanki_magarasi: ['mekan-buz-magara', 'mekan-volkan', 'mekan-kazi'], dogum_gunu: ['mekan-ev', 'mekan-lunapark', 'mekan-oyun-parki', 'mekan-konser'],
+  sihirbaz_sov: ['mekan-konser', 'mekan-kale', 'mekan-muze'], saklambac: ['mekan-oyun-parki', 'mekan-kutuphane', 'mekan-muze', 'mekan-orman'], kar_gunu: ['mekan-kayak', 'mekan-fuji', 'mekan-buz-magara'],
   felaket_gunu: ['mekan-kopru', 'mekan-orman', 'mekan-yagmurlu', 'mekan-cicek-tarla']
 };
 const BASLIKLAR = {
@@ -212,7 +244,12 @@ const BASLIKLAR = {
   spor_gunu: ['踏切カンカン運動会', 'Railroad Crossing Sports Day!'],
   felaket_gunu: ['ついてない踏切の一日', 'The Unluckiest Day Ever! Splash, Fire & Bees!'], kavga_dostluk: ['ケンカする踏切カンカン', 'Railroad Crossing Fight… Then Best Friends!'],
   kamp_gecesi: ['踏切たちのキャンプ', 'Camping Gone Wrong! Railroad Crossing Campfire'], korkunc_ev: ['こわいかげの正体は？', 'Scary Shadow! Who Is It?'],
-  aglayan_minik: ['泣き虫ちび踏切', 'The Little Crossing Who Cries a LOT!'], ari_macerasi: ['ハチに追いかけられた踏切', 'RUN! Bees Are Chasing the Railroad Crossings!']
+  aglayan_minik: ['泣き虫ちび踏切', 'The Little Crossing Who Cries a LOT!'], ari_macerasi: ['ハチに追いかけられた踏切', 'RUN! Bees Are Chasing the Railroad Crossings!'],
+  alarm_bandosu: ['踏切カンカン警報バンド', 'The Railroad Crossing Alarm Band! 🎵'], ses_yarismasi: ['いちばん大きい音はだれ？', 'Loudest Railroad Crossing Alarm Contest! 🔊'],
+  ses_karisikligi: ['音がいれかわった踏切', 'Crossings Swapped Their Sounds! Quack? Boom?'], hayvan_sesleri: ['どうぶつの音で鳴る踏切', 'Railroad Crossings Make Animal Sounds! 🐮'],
+  muzik_kutusu: ['オルゴール踏切のこもりうた', 'Music Box Crossing Lullaby Night 🎶'], siren_kurtarma: ['サイレン踏切が出動！', 'Siren Crossings to the Rescue! 🚨'],
+  yanki_magarasi: ['こだまの洞くつ', 'Echo Cave! Every Alarm Sounds Weird'], dogum_gunu: ['踏切のたんじょうび会', 'Railroad Crossing Birthday Party! 🎂'],
+  sihirbaz_sov: ['踏切マジックショー', 'Railroad Crossing Magic Show! ✨'], saklambac: ['踏切かくれんぼ', 'Railroad Crossing Hide and Seek!'], kar_gunu: ['雪の日の踏切たち', 'Snow Day! Slippery Railroad Crossings ⛄']
 };
 
 export function yedekKurgu(seed = Date.now(), gecmis = [], hikayeSayisi = 4) {

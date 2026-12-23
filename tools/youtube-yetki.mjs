@@ -18,7 +18,7 @@ const donus = `http://127.0.0.1:${PORT}`;
 const durum = crypto.randomBytes(12).toString('hex');
 const url = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({
   client_id: id, redirect_uri: donus, response_type: 'code', access_type: 'offline', prompt: 'consent',
-  scope: 'https://www.googleapis.com/auth/youtube.upload', state: durum
+  scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube', state: durum
 });
 
 http.createServer(async (req, res) => {

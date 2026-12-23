@@ -1,4 +1,5 @@
 // Günlük akış: plan yaz → uzun video + Shorts üret → YouTube'a yükle → geçmişe kaydet.
+// --derleme [dk]: yayınlanmış hikâyelerden 30+ dk'lık "総集編" derleme (yeni motorla yeniden çizilir)
 // Bayraklar: --yukleme-yok  --yedek-hikaye  --bolum plan.json  --short-yok  --hikaye-yok  --dakika N
 // İki adımlı kullanım (masaüstü uygulaması): --hazirla → cikti/paketler/<ad>.json ; onaydan sonra --yayinla <paket.json>
 import fs from 'node:fs';
@@ -6,10 +7,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import { claudeHikaye } from './hikaye.mjs';
-import { yedekKurgu, kurguOnar } from './kurgu.mjs';
-import { uzunMeta, shortMeta, hikayeMeta } from './bolum.mjs';
+import { yedekKurgu, kurguOnar, SES_HIKAYELERI } from './kurgu.mjs';
+import { uzunMeta, shortMeta, hikayeMeta, derlemeMeta, bolumIsaretleri } from './bolum.mjs';
 import { videoyaDok } from './render.mjs';
-import { youtubeYukle, youtubeHazir, kapakYukle } from './youtube.mjs';
+import { youtubeYukle, youtubeHazir, kapakYukle, listelereEkle } from './youtube.mjs';
 import { telegram } from './telegram.mjs';
 
 const kok = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,17 +53,41 @@ async function planAl() {
   }
 }
 
-async function yukle(dosya, meta, kisa, kapak) {
+const LISTELER = {
+  uzun: 'Railroad Crossing Party – Full Episodes 踏切アニメ', hikaye: 'Railroad Crossing Stories 踏切アニメ',
+  short: 'Railroad Crossing Shorts 踏切', derleme: 'Railroad Crossing Collections 総集編', ses: 'Railroad Crossing Alarm Sounds 踏切の音'
+};
+async function yukle(dosya, meta, kisa, kapak, listeler = []) {
   const s = await youtubeYukle(dosya, meta, { kisa });
   let not = '';
   if (kapak) not = (await kapakYukle(s.id, kapak, s.jeton).catch(e => 'küçük resim eklenemedi: ' + e.message)) || '';
+  if (listeler.length) not += await listelereEkle(s.id, listeler, s.jeton).catch(e => ' oynatma listesi: ' + e.message);
   if (s.gizlilik !== s.istenen) not += ` YouTube videoyu "${s.gizlilik}" yaptı (istenen ${s.istenen}); API projesi denetimden geçene kadar yüklemeler gizli kalır.`;
   console.log(`  yüklendi: ${s.url} [${s.gizlilik}] ${not}`);
   return { ...s, not };
 }
 
 // Planı yazar, videoları üretir ve yayınlanmaya hazır paketi diske kaydeder. Hiçbir şey yüklemez.
+// Bu bilgisayardaki plan dosyalarından (yayınlanmış ya da yarıda kalmış) hikâyeleri toplar (final sahnesi hikâyeyi bitirir).
+function derlemeKur(hedefDk) {
+  const planlar = fs.readdirSync(cikti).filter(f => /^\d{4}-\d{2}-\d{2}-[a-z0-9]+\.json$/.test(f)).sort(); // en eski önce: derleme yeni yüklenenleri tekrar etmesin
+  const hikayeler = [], gorulen = new Set();
+  for (const f of planlar) {
+    let ep; try { ep = JSON.parse(fs.readFileSync(path.join(cikti, f), 'utf8')).ep } catch { continue }
+    if (!ep?.uzun?.parcalar?.some(p => p.olay)) continue;
+    let cur = [], k = 0;
+    for (const p of ep.uzun.parcalar) { cur.push(p); if (p.olay === 'final') { const ad = ep.hikayeAdlari?.[k] || 'A Railroad Crossing Story'; if (!gorulen.has(ad)) { gorulen.add(ad); hikayeler.push({ ad, tur: ep.turler?.[k], parcalar: cur }) } cur = []; k++ } }
+  }
+  if (hikayeler.length < 3) throw new Error('Derleme için yeterli yayınlanmış hikâye yok (en az 3 gerekir).');
+  // ses hikâyeleri öne (kanalın tutan türü), sonra karışık; ~13 sn/sahne ile hedef süreye kadar
+  const sirali = [...hikayeler.filter(h => SES_HIKAYELERI.includes(h.tur)), ...hikayeler.filter(h => !SES_HIKAYELERI.includes(h.tur))];
+  const sec = []; let sn = 0;
+  for (const h of sirali) { if (sn >= hedefDk * 60) break; sec.push(h); sn += h.parcalar.length * 13 }
+  return { adlar: sec.map(h => h.ad), turler: sec.map(h => h.tur).filter(Boolean), ep: { kisa: false, parcalar: sec.flatMap(h => h.parcalar.map(p => ({ ...p }))) }, dakika: sn / 60, vurgu: sec[0].ad };
+}
+
 async function hazirla() {
+  if (bayrak('--derleme')) return derlemeHazirla(+(deger('--derleme')) || 30);
   console.log('[asama] plan');
   const { ham, kaynak } = await planAl();
   let ep;
@@ -73,10 +98,24 @@ async function hazirla() {
   fs.writeFileSync(path.join(cikti, `${ad}.json`), JSON.stringify({ ham, ep }, null, 2));
 
   const isler = [
-    { tur: 'uzun', ek: 'uzun', ep: ep.uzun, meta: uzunMeta(ep), kapakli: true },
-    ...(ep.hikayeVideolari || []).slice(0, hikayeVideoSayisi).map((h, i) => ({ tur: 'hikaye', ek: `hikaye${i + 1}`, ep: h.ep, meta: hikayeMeta(h, ep), kapakli: true })),
+    { tur: 'uzun', ek: 'uzun', ep: ep.uzun, meta: uzunMeta(ep), kapakli: true, adlar: ep.hikayeAdlari, ses: (ep.turler || []).some(t => SES_HIKAYELERI.includes(t)) },
+    ...(ep.hikayeVideolari || []).slice(0, hikayeVideoSayisi).map((h, i) => ({ tur: 'hikaye', ek: `hikaye${i + 1}`, ep: h.ep, meta: hikayeMeta(h, ep), kapakli: true, ses: SES_HIKAYELERI.includes(h.tur) })),
     ...ep.shortlar.slice(0, shortSayisi).map((x, i) => ({ tur: 'short', ek: `short${i + 1}`, ep: x.ep, meta: shortMeta(x, ep), kapakli: false }))
   ];
+  return uret(ad, isler, { tarih: bugun, title: ep.baslik_en, baslik_jp: ep.baslik_jp, premise: ep.ozet, turler: ep.turler, hikayeler: ep.hikayeAdlari, kaynak });
+}
+
+async function derlemeHazirla(hedefDk) {
+  console.log('[asama] plan');
+  const d = derlemeKur(hedefDk);
+  console.log(`Derleme: ${d.adlar.length} hikâye, ~${d.dakika.toFixed(0)} dk — ${d.adlar.join(' | ')}`);
+  const ad = `${bugun}-derleme-${Date.now().toString(36)}`;
+  fs.writeFileSync(path.join(cikti, `${ad}.json`), JSON.stringify({ derleme: d }, null, 2));
+  return uret(ad, [{ tur: 'derleme', ek: 'derleme', ep: d.ep, meta: derlemeMeta(d), kapakli: true, adlar: d.adlar, ses: d.turler.some(t => SES_HIKAYELERI.includes(t)) }],
+    { tarih: bugun, title: 'Collection: ' + d.adlar.slice(0, 3).join(' · '), baslik_jp: '踏切アニメ総集編', premise: 'derleme', turler: [], hikayeler: d.adlar, kaynak: 'derleme', derleme: true });
+}
+
+async function uret(ad, isler, kayit) {
   const videolar = [];
   for (const v of isler) {
     console.log(`[asama] ${v.tur}`);
@@ -84,11 +123,12 @@ async function hazirla() {
     const dosya = `${ad}-${v.ek}.webm`, kapak = v.kapakli ? `${ad}-${v.ek}.jpg` : null;
     const u = await videoyaDok(v.ep, path.join(cikti, dosya), kapak ? { kapakYolu: path.join(cikti, kapak) } : {});
     console.log(`  hazır: ${dosya} (${(u.sure / 60).toFixed(1)} dk, ${(u.bayt / 1e6).toFixed(0)} MB)`);
-    videolar.push({ tur: v.tur, dosya, kapak, sure: u.sure, bayt: u.bayt, meta: v.meta, secili: true });
+    const meta = v.adlar ? bolumIsaretleri(v.meta, v.ep.parcalar, u.parcalar.map(p => p.sure), v.adlar) : v.meta;
+    videolar.push({ tur: v.tur, dosya, kapak, sure: u.sure, bayt: u.bayt, meta, secili: true, listeler: [LISTELER[v.tur], ...(v.ses ? [LISTELER.ses] : [])].filter(Boolean) });
   }
   const paket = {
     ad, tarih: bugun, durum: 'onay-bekliyor', olusturma: new Date().toISOString(), videolar,
-    kayit: { tarih: bugun, title: ep.baslik_en, baslik_jp: ep.baslik_jp, premise: ep.ozet, turler: ep.turler, hikayeler: ep.hikayeAdlari, kaynak, dakika: +(videolar[0].sure / 60).toFixed(1) }
+    kayit: { ...kayit, dakika: +(videolar[0].sure / 60).toFixed(1) }
   };
   const yol = path.join(cikti, 'paketler', `${ad}.json`);
   paketYaz(yol, paket);
@@ -110,7 +150,7 @@ async function yayinla(yol) {
   const kaydet = () => {
     paketYaz(yol, p);
     const bul = t => p.videolar.filter(v => v.tur === t && v.youtube).map(v => v.youtube.id);
-    const kayit = { ...p.kayit, paket: p.ad, youtube: bul('uzun')[0] || bul('hikaye')[0] || bul('short')[0], gizlilik: p.videolar.find(v => v.youtube)?.youtube.gizlilik, hikayeVideolari: bul('hikaye'), shortlar: bul('short') };
+    const kayit = { ...p.kayit, paket: p.ad, youtube: bul('uzun')[0] || bul('derleme')[0] || bul('hikaye')[0] || bul('short')[0], gizlilik: p.videolar.find(v => v.youtube)?.youtube.gizlilik, hikayeVideolari: bul('hikaye'), shortlar: bul('short') };
     const i = gecmis.findIndex(g => g.paket === p.ad);
     if (i >= 0) gecmis[i] = kayit; else gecmis.push(kayit);
     fs.mkdirSync(path.dirname(gecmisYolu), { recursive: true });
@@ -122,7 +162,7 @@ async function yayinla(yol) {
   for (const v of secili) {
     if (v.youtube) { console.log('  zaten yüklü, atlandı: ' + v.youtube.url); continue; }
     console.log(`[asama] yukle-${v.tur}`);
-    const s = await yukle(path.join(cikti, v.dosya), v.meta, v.tur === 'short', v.kapak && path.join(cikti, v.kapak));
+    const s = await yukle(path.join(cikti, v.dosya), v.meta, v.tur === 'short', v.kapak && path.join(cikti, v.kapak), v.listeler || []);
     v.youtube = { id: s.id, url: s.url, gizlilik: s.gizlilik, not: s.not || '' };
     kaydet();
     mesaj.push(s.url + (s.not ? `\n⚠️${s.not}` : ''));

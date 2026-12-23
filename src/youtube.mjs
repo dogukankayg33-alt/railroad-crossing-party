@@ -63,6 +63,38 @@ export async function youtubeYukle(dosya, { baslik, aciklama, etiketler }, { kis
   return { id: j.id, url: kisa ? `https://youtube.com/shorts/${j.id}` : `https://youtu.be/${j.id}`, gizlilik: j.status?.privacyStatus, istenen: gizlilik, jeton };
 }
 
+// Oynatma listeleri: izleyiciyi bir videodan ötekine taşır (oturum süresi). "youtube" yetkisi ister;
+// eski jeton yalnız yükleme yetkiliyse sessizce atlanır ve not döner.
+const LISTE_ON = {};
+async function listeBul(ad, jeton) {
+  if (LISTE_ON[ad]) return LISTE_ON[ad];
+  const h = { authorization: `Bearer ${jeton}` };
+  let tok = '';
+  for (let s = 0; s < 5; s++) {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/playlists?part=snippet&mine=true&maxResults=50${tok ? '&pageToken=' + tok : ''}`, { headers: h });
+    const j = await r.json(); if (!r.ok) throw Object.assign(new Error(JSON.stringify(j.error || j).slice(0, 300)), { durum: r.status });
+    const b = (j.items || []).find(x => x.snippet.title === ad); if (b) return LISTE_ON[ad] = b.id;
+    if (!(tok = j.nextPageToken)) break;
+  }
+  const r = await fetch('https://www.googleapis.com/youtube/v3/playlists?part=snippet,status', { method: 'POST', headers: { ...h, 'content-type': 'application/json' }, body: JSON.stringify({ snippet: { title: ad, description: 'Wordless railroad crossing cartoons for kids — 踏切アニメ. New videos every day on Railroad Crossing Party!', defaultLanguage: 'en' }, status: { privacyStatus: 'public' } }) });
+  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(JSON.stringify(j.error || j).slice(0, 300)), { durum: r.status });
+  return LISTE_ON[ad] = j.id;
+}
+export async function listelereEkle(videoId, adlar, jeton) {
+  const notlar = [];
+  for (const ad of adlar) {
+    try {
+      const id = await listeBul(ad, jeton);
+      const r = await fetch('https://www.googleapis.com/youtube/v3/playlistItems?part=snippet', { method: 'POST', headers: { authorization: `Bearer ${jeton}`, 'content-type': 'application/json' }, body: JSON.stringify({ snippet: { playlistId: id, resourceId: { kind: 'youtube#video', videoId } } }) });
+      if (!r.ok) throw Object.assign(new Error((await r.text()).slice(0, 300)), { durum: r.status });
+    } catch (e) {
+      if (e.durum === 403 || e.durum === 401) return ' oynatma listesine eklenmedi (yetki yalnız yükleme için; tools/youtube-yetki.mjs ile yeniden yetki verin).';
+      notlar.push(`"${ad}" listesine eklenemedi: ${e.message.slice(0, 120)}`);
+    }
+  }
+  return notlar.length ? ' ' + notlar.join(' ') : '';
+}
+
 // Özel küçük resim: kanal telefonla doğrulanmamışsa YouTube reddeder; o zaman sessizce atlanır.
 export async function kapakYukle(videoId, jpgYolu, jeton) {
   const r = await fetch(`https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=${videoId}&uploadType=media`, {

@@ -65,7 +65,8 @@ export async function videoyaDok(ep, cikisYolu, { kapakYolu } = {}) {
     return { sure: bilgi.toplam, bayt, parcalar: bilgi.parcalar };
   } finally {
     fs.closeSync(fd);
-    await tarayici.close();
+    // Windows bazen geçici Chrome profilini kilitli tutar (EPERM); video zaten yazıldı, kapanış hatası işi düşürmesin
+    await tarayici.close().catch(e => console.warn('  uyarı: Chrome kapanışı:', e.message));
     srv.kapat();
   }
 }

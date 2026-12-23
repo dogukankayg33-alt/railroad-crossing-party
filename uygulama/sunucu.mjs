@@ -71,11 +71,11 @@ function temizle() {
 }
 
 const eylem = {
-  async hazirla({ yedek }) {
+  async hazirla({ yedek, derleme }) {
     if (is) throw new Error('Şu anda başka bir işlem sürüyor.');
     is = { tur: 'hazirla', asama: 'plan', yuzde: 0, basla: Date.now() };
     const g = await git('pull', '--rebase', '--autostash', '-q', 'origin', 'main'); // tekrar eden hikâye olmasın diye güncel geçmiş
-    calistir('hazirla', ['--hazirla', ...(yedek ? ['--yedek-hikaye'] : [])], async () => {});
+    calistir('hazirla', ['--hazirla', ...(derleme ? ['--derleme', '30'] : yedek ? ['--yedek-hikaye'] : [])], async () => {});
     if (!g.tamam) uyari = 'GitHub’daki geçmiş alınamadı, bu bilgisayardaki geçmişle devam edildi.';
   },
   async yayinla({ ad, videolar }) {
