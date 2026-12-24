@@ -43,6 +43,7 @@ export const OLAYLAR = {
   korku: 'SCARE: in a dim place a giant scary shadow rises; everyone screams, jumps out of their skin and runs away, then tiptoes back — the shadow was made by a tiny cute character ("yeni" joins, optional)',
   agla: 'SAD → HAPPY: the wind steals one character\'s balloon; it cries a fountain of tears; a friend does a silly dance to cheer it up and another makes three new balloons appear',
   carpma: 'GAG: walking while looking back at friends, the hero smacks into a stop-sign pole, slides down dizzy with a big bump; then a second friend does exactly the same (running gag)',
+  alay: 'BIG PARADE ON THE MOVE: a long line of 8-10 crossings (the cast plus extra friends who fill the line automatically) walks into the place, each with its own funny walk and footstep sound, stops, rings a WAVE of alarms one after another, rings all together and marches off to the next place. Optional "giris": yuru (walk in), poof (empty place first, then they pop in one by one), zipla (hop in)',
   konser: 'SOUND SHOW: the lights go down on a stage; each character plays a solo with its own alarm (or a funny instrument sound) under a spotlight with floating music notes, then everyone plays together to a beat, colored spotlights, jumping, confetti',
   sesdegis: 'SOUND SWAP GAG: the hero tries to ring but silly sounds come out instead (a duck quack, a cat meow, a dog bark, a cuckoo, a clown horn…); everyone laughs, the hero gets angry and steams, a friend does magic and the real alarm comes back',
   yaris: 'LOUDEST ALARM CONTEST: the friends take turns ringing louder and louder with growing sound waves; the last one rings SO loud that a boom blows everyone backwards, they fall dizzy, then all laugh together',
@@ -54,7 +55,8 @@ export const STILLER = {
   geri: 'moonwalk', sallan: 'dizzy wobble', kos: 'fast run', topal: 'limping'
 };
 export const STIL_IDLERI = Object.keys(STILLER);
-export const SES_OLAYLARI = ['konser', 'sesdegis', 'yaris'];
+export const SES_OLAYLARI = ['konser', 'sesdegis', 'yaris', 'alay'];
+export const GEZI_HIKAYESI = 'buyuk_gezi';
 export const SES_HIKAYELERI = ['alarm_bandosu', 'ses_yarismasi', 'ses_karisikligi', 'hayvan_sesleri', 'muzik_kutusu', 'siren_kurtarma', 'yanki_magarasi'];
 export const DUYGU_OLAYLARI = ['dere', 'yanma', 'islanma', 'kavga', 'korku', 'agla', 'carpma', 'ari', 'dusme', 'muz', 'domino', 'delik'];
 // hikâyeler içinde kullanılabilen eski tipler (kısa sürümleri)
@@ -108,7 +110,8 @@ export const HIKAYELER = {
   dogum_gunu: 'A birthday party: gift boxes with new friends, a lost balloon, a cake gag and a birthday concert',
   sihirbaz_sov: 'A magic show: transformations, sound swaps, growing giants and a portal trick that goes wrong',
   saklambac: 'Hide and seek: friends hide in strange places, scary shadows, pole bonks and splashes, then everybody is found',
-  kar_gunu: 'Snow day: skating, slips, a snowball fight, a soaking and a warm concert at the end'
+  kar_gunu: 'Snow day: skating, slips, a snowball fight, a soaking and a warm concert at the end',
+  buyuk_gezi: 'BIG WORLD TOUR — strange sounds on the move: a parade of 8-10 crossings travels from one famous place to the next (snowy mountain, desert, city park, beach, moon, castle, shops…); almost every scene is "alay" in a NEW place, with a few gags and emotions in between and a giant concert finale'
 };
 export const HIKAYE_IDLERI = Object.keys(HIKAYELER);
 
@@ -135,7 +138,7 @@ function sahneOnar(s, i, hs, onceki) {
 // final her hikâyenin son sahnesi; katılanlar sonraki sahnelerin kadrosuna eklenir (devamlılık)
 function hikayeOnar(h, k, tohum, ilkOnceki = null) {
   const hs = (tohum + k * 7919) % 1e9;
-  const ham = (Array.isArray(h?.sahneler) ? h.sahneler : []).slice(0, 16);
+  const ham = (Array.isArray(h?.sahneler) ? h.sahneler : []).slice(0, h?.tur === 'buyuk_gezi' ? 26 : 16);
   const sahneler = []; let kadro = null;
   ham.forEach((s, i) => {
     const o = sahneOnar(s, i, hs, sahneler.length ? sahneler.at(-1).arkaplan : ilkOnceki);
@@ -169,7 +172,7 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
   }));
   const shortlar = shortHam.map((s, i) => {
     const h = hikayeler[Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0))] || hikayeler[0];
-    const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3, dere: 5, yanma: 5, kavga: 5, ari: 5, konser: 5, sesdegis: 5, yaris: 5, korku: 4, islanma: 4, agla: 4, carpma: 4 })[x.olay] || 1;
+    const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3, alay: 4, dere: 5, yanma: 5, kavga: 5, ari: 5, konser: 5, sesdegis: 5, yaris: 5, korku: 4, islanma: 4, agla: 4, carpma: 4 })[x.olay] || 1;
     const sec = [...orta].sort((a, c) => puan(c) - puan(a)).slice(0, 3);
     const sahne = [h.sahneler[0], ...orta.filter(x => sec.includes(x)), h.sahneler.at(-1)].map(x => ({ ...x }));
     return { baslik_en: metin(s?.baslik_en, 70) || metin(b.baslik_en, 70) || 'Railroad Crossing Adventure', ep: { kisa: true, parcalar: sahne } };
@@ -219,7 +222,8 @@ const ISKELET = {
   dogum_gunu: ['yuru', 'katil', 'hediye', 'agla', 'hediye', 'kavga', 'konser', 'final'],
   sihirbaz_sov: ['yuru', 'sekil', 'sesdegis', 'hediye', 'buyume', 'portal', 'final'],
   saklambac: ['yuru', 'katil', 'korku', 'carpma', 'dere', 'katil', 'dusme', 'final'],
-  kar_gunu: ['yuru', 'katil', 'dusme', 'kavga', 'islanma', 'konser', 'final']
+  kar_gunu: ['yuru', 'katil', 'dusme', 'kavga', 'islanma', 'konser', 'final'],
+  buyuk_gezi: ['alay', 'alay', 'katil', 'alay', 'alay', 'dusme', 'alay', 'alay', 'sesdegis', 'alay', 'alay', 'binis', 'alay', 'alay', 'carpma', 'alay', 'alay', 'konser', 'final']
 };
 const MEKAN_TERCIH = {
   yol_tripi: ['mekan-yaya-gecidi', 'mekan-neon', 'mekan-benzinlik', 'mekan-tapinak', 'mekan-col-vaha', 'mekan-ciftlik', 'mekan-fuji'],
@@ -234,9 +238,11 @@ const MEKAN_TERCIH = {
   muzik_kutusu: ['mekan-ev', 'mekan-kutuphane', 'mekan-sakura-sokak', 'mekan-konser'], siren_kurtarma: ['mekan-itfaiye', 'mekan-hastane', 'mekan-yaya-gecidi', 'mekan-orman'],
   yanki_magarasi: ['mekan-buz-magara', 'mekan-volkan', 'mekan-kazi'], dogum_gunu: ['mekan-ev', 'mekan-lunapark', 'mekan-oyun-parki', 'mekan-konser'],
   sihirbaz_sov: ['mekan-konser', 'mekan-kale', 'mekan-muze'], saklambac: ['mekan-oyun-parki', 'mekan-kutuphane', 'mekan-muze', 'mekan-orman'], kar_gunu: ['mekan-kayak', 'mekan-fuji', 'mekan-buz-magara'],
-  felaket_gunu: ['mekan-kopru', 'mekan-orman', 'mekan-yagmurlu', 'mekan-cicek-tarla']
+  felaket_gunu: ['mekan-kopru', 'mekan-orman', 'mekan-yagmurlu', 'mekan-cicek-tarla'],
+  buyuk_gezi: ['mekan-fuji', 'mekan-col-vaha', 'mekan-sakura-sokak', 'mekan-liman', 'mekan-ay', 'mekan-kale', 'mekan-cicek-tarla', 'mekan-neon', 'mekan-sonbahar', 'mekan-volkan', 'mekan-havalimani', 'mekan-kayak', 'mekan-deniz-feneri', 'mekan-lunapark', 'mekan-tapinak', 'mekan-bulut']
 };
 const BASLIKLAR = {
+  buyuk_gezi: ['みんなで移動すると変な音がする？', 'Crossings Make Strange Sounds When They Travel! 🚂'],
   toplanma: ['仲間が集まる踏切カンカン', 'One Lonely Crossing Finds LOTS of Friends!'], yol_tripi: ['トラックで旅する踏切たち', 'Railroad Crossings Ride a Truck Around the World!'],
   portal_macera: ['異次元の扉に吸い込まれた踏切', 'Crossings Sucked Into a Magic Portal!'], hediye_gunu: ['ナゾのプレゼント箱', 'Mystery Gift Boxes With Surprise Crossings Inside!'],
   dev_olmak: ['大きくなりたい踏切カンカン', 'The Tiny Crossing Who Wanted to Be GIANT!'], kaygan_gun: ['ツルツル転ぶ踏切の一日', 'The Clumsiest Day for Railroad Crossings!'],
@@ -256,6 +262,7 @@ export function yedekKurgu(seed = Date.now(), gecmis = [], hikayeSayisi = 4) {
   const R = rng(seed);
   const yakin = new Set(gecmis.slice(-6).flatMap(g => g.turler || []));
   const turler = karistir(R, Object.keys(ISKELET).filter(t => !yakin.has(t)));
+  { const gi = turler.indexOf('buyuk_gezi'); if (gi >= 0) turler.splice(gi, 1); turler.unshift('buyuk_gezi') } // ilk hikâye her zaman büyük gezi
   while (turler.length < hikayeSayisi) turler.push(sec(R, Object.keys(ISKELET)));
   const hikayeler = turler.slice(0, hikayeSayisi).map(tur => {
     const havuz = karistir(R, KARAKTER_IDLERI); let kadro = [havuz.pop()]; let son = null;

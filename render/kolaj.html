@@ -609,4 +609,5 @@ window.bolumYukle=bolumYukle;window.kare=kare;window.kapak=kapak;window.videoUre
   const sira=async j=>{if(j>=PARCA.length||calan!==ac)return;const b=await sesParca(PARCA[j]);const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start(ac.currentTime+Math.max(0,PARCA[j].bas-(performance.now()-bas)/1000));sira(j+1)};sira(0);
   const dongu=()=>{if(calan!==ac)return;const t=(performance.now()-bas)/1000;if(t>=TOPLAM)return;cizKare(t);requestAnimationFrame(dongu)};dongu()}})();
 </script><script src="sahneler.js"></script><script src="duygular.js"></script>
+<script src="alay.js"></script>
 <script src="sesler.js"></script></body></html>

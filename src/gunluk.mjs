@@ -28,7 +28,7 @@ const arg = process.argv.slice(2);
 const bayrak = b => arg.includes(b);
 const deger = b => { const i = arg.indexOf(b); return i >= 0 ? arg[i + 1] : null; };
 
-const uzunDakika = +(deger('--dakika') || process.env.UZUN_DAKIKA || 12);
+const uzunDakika = +(deger('--dakika') || process.env.UZUN_DAKIKA || 18); // 2026-12-24: türün hit videoları 14-26 dk (izlenme süresi = para kazanma şartı)
 const hikayeSayisi = Math.max(2, Math.round(uzunDakika * 60 / 150)); // her hikâye ~2-3 dk (referans kanalın en çok izlenen uzunluğu)
 const shortSayisi = bayrak('--short-yok') ? 0 : +(process.env.SHORT_SAYISI || 1);
 const hikayeVideoSayisi = bayrak('--hikaye-yok') ? 0 : +(process.env.HIKAYE_VIDEO_SAYISI || 1); // günde ayrıca yüklenen 2-3 dk'lık tek hikâye videosu
