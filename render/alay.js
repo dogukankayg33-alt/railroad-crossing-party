@@ -8,7 +8,9 @@ function segAlay(c) {
   let ids = ((p.kadro && p.kadro.length ? p.kadro : c.kadro) || []).filter(k => PRESET[k]);
   const havuz = Object.keys(PRESET).filter(k => !ids.includes(k));
   const R2 = RNG(hs * 7919 + 13); // aynı hikâyede ek kadro sabit kalsın
-  while (ids.length < max && havuz.length) ids.push(havuz.splice(Math.floor(R2() * havuz.length), 1)[0]);
+  const renkli = havuz.filter(k => PRESET[k].bas === 'renkli'), diger = havuz.filter(k => PRESET[k].bas !== 'renkli');
+  // dolgu: önce Renkliler (parlak kalabalık), sonra diğerleri
+  while (ids.length < max && (renkli.length || diger.length)) { const h = renkli.length && (R2() < .7 || !diger.length) ? renkli : diger; ids.push(h.splice(Math.floor(R2() * h.length), 1)[0]) }
   ids = ids.slice(0, max);
   const ch = ids.map(id => kisiSabit(id, hs)), n = ch.length;
   const gy = zeminY(c.bg), HB = c.HB * (kisa ? .62 : .6), sp = HB * (kisa ? .4 : .44);
@@ -54,3 +56,30 @@ function segAlay(c) {
 }
 const poofCiz = (x, y, r, q) => { g.save(); g.globalAlpha = 1 - q; g.fillStyle = '#fff'; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; g.beginPath(); g.arc(x + Math.cos(a) * r * q, y + Math.sin(a) * r * q, r * .28 * (1 - q * .5), 0, 7); g.fill() } g.restore() };
 Object.assign(YENI_OLAYLAR, { alay: segAlay });
+
+// YAKIN: yakın plan tanıtım — kahraman kameraya çok yakından yükselir (ayakları kadraj dışında),
+// etrafına bakar, göz kırpar, alarmını çalar; arkada küçük arkadaşlar belirip ona katılır.
+function segYakin(c) {
+  const p = c.p || {}, R = RNG((c.seed ^ 0x51ed27) >>> 0), kisa = c.kisa, hs = p.hseed || 1;
+  const ids = ((p.kadro && p.kadro.length ? p.kadro : c.kadro) || []).filter(k => PRESET[k]);
+  if (!ids.length) ids.push(pick(Object.keys(PRESET), R));
+  const kah = kisiSabit(ids[0], hs), arka = ids.slice(1, kisa ? 4 : 7).map(id => kisiSabit(id, hs));
+  const gy = zeminY(c.bg), HBk = c.HB * (kisa ? 1.55 : 2.1), HBa = c.HB * .5, dur = 8.2;
+  const ev = [{ k: 'muzik', t: 0, d: 30, bpm: 116 + (hs % 18), seed: hs, v: .2 }, { k: 'pop', t: .2, v: .4 }];
+  zilEv(ev, kah, 2.7, 2.0, .8); ev.push({ k: 'pirilti', t: 2.2, v: .4 });
+  arka.forEach((s, j) => { ev.push({ k: 'pop', t: 4.9 + j * .3, v: .35 }); zilEv(ev, s, 6.0, 1.4, .3) });
+  const draw = t => {
+    // arka plandaki arkadaşlar (küçük, uzakta)
+    arka.forEach((s, j) => { const a = 4.9 + j * .3; if (t < a) return; const q = ease.out(seg01(t, a, a + .3)); const k2 = Math.floor(j / 2), ofs = kisa ? .3 + k2 * .12 : .17 + k2 * .09, x = W * Math.min(.93, Math.max(.07, j % 2 ? .5 + ofs : .5 - ofs));
+      ciz(s, x, gy - H * .02, HBa * q, { zaman: t, j, calis: t > 6 && t < 7.4, zipla: t > 6 && t < 7.4 ? Math.abs(Math.sin(t * 8 + j)) * .8 : 0, duygu: 'mutlu', kolA: t > 6 ? .5 + .5 * Math.sin(t * 10 + j) : 0 }) });
+    const yuk = ease.out(seg01(t, 0, .9)), yy = H * (kisa ? 1.18 : 1.42) + (1 - yuk) * H * .9;
+    const st = { zaman: t, faz: 0, adim: 0, bak: t > 1 && t < 2.1 ? Math.sin((t - 1) * 5) : 0 };
+    if (t > 2.1 && t < 2.55) st.duygu = 'mutlu';
+    if (t > 2.7 && t < 4.7) Object.assign(st, { calis: true, kolA: .5 + .5 * Math.sin(t * 12), zipla: Math.abs(Math.sin(t * 7)) * .5, duygu: 'mutlu' });
+    if (t > 7.4) st.duygu = 'mutlu';
+    ciz(kah, W * .5, yy, HBk, st);
+  };
+  const cam = t => ({ z: 1 + .05 * Math.abs(Math.sin(Math.max(0, t - 2.7) * 3)) * (t > 2.7 && t < 4.7 ? 1 : 0), fx: W / 2, fy: H * .5 });
+  return { dur, draw, cam, ev };
+}
+Object.assign(YENI_OLAYLAR, { yakin: segYakin });

@@ -43,6 +43,7 @@ export const OLAYLAR = {
   korku: 'SCARE: in a dim place a giant scary shadow rises; everyone screams, jumps out of their skin and runs away, then tiptoes back — the shadow was made by a tiny cute character ("yeni" joins, optional)',
   agla: 'SAD → HAPPY: the wind steals one character\'s balloon; it cries a fountain of tears; a friend does a silly dance to cheer it up and another makes three new balloons appear',
   carpma: 'GAG: walking while looking back at friends, the hero smacks into a stop-sign pole, slides down dizzy with a big bump; then a second friend does exactly the same (running gag)',
+  yakin: 'CLOSE-UP INTRO: the hero rises up HUGE right in front of the camera, looks around, winks, rings its alarm proudly; then small friends pop in far behind and ring along. Great as the FIRST scene of a story (the hero is kadro[0], friends are the rest)',
   alay: 'BIG PARADE ON THE MOVE: a long line of 8-10 crossings (the cast plus extra friends who fill the line automatically) walks into the place, each with its own funny walk and footstep sound, stops, rings a WAVE of alarms one after another, rings all together and marches off to the next place. Optional "giris": yuru (walk in), poof (empty place first, then they pop in one by one), zipla (hop in)',
   konser: 'SOUND SHOW: the lights go down on a stage; each character plays a solo with its own alarm (or a funny instrument sound) under a spotlight with floating music notes, then everyone plays together to a beat, colored spotlights, jumping, confetti',
   sesdegis: 'SOUND SWAP GAG: the hero tries to ring but silly sounds come out instead (a duck quack, a cat meow, a dog bark, a cuckoo, a clown horn…); everyone laughs, the hero gets angry and steams, a friend does magic and the real alarm comes back',
@@ -172,7 +173,7 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
   }));
   const shortlar = shortHam.map((s, i) => {
     const h = hikayeler[Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0))] || hikayeler[0];
-    const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3, alay: 4, dere: 5, yanma: 5, kavga: 5, ari: 5, konser: 5, sesdegis: 5, yaris: 5, korku: 4, islanma: 4, agla: 4, carpma: 4 })[x.olay] || 1;
+    const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3, alay: 4, yakin: 4, dere: 5, yanma: 5, kavga: 5, ari: 5, konser: 5, sesdegis: 5, yaris: 5, korku: 4, islanma: 4, agla: 4, carpma: 4 })[x.olay] || 1;
     const sec = [...orta].sort((a, c) => puan(c) - puan(a)).slice(0, 3);
     const sahne = [h.sahneler[0], ...orta.filter(x => sec.includes(x)), h.sahneler.at(-1)].map(x => ({ ...x }));
     return { baslik_en: metin(s?.baslik_en, 70) || metin(b.baslik_en, 70) || 'Railroad Crossing Adventure', ep: { kisa: true, parcalar: sahne } };
@@ -223,7 +224,7 @@ const ISKELET = {
   sihirbaz_sov: ['yuru', 'sekil', 'sesdegis', 'hediye', 'buyume', 'portal', 'final'],
   saklambac: ['yuru', 'katil', 'korku', 'carpma', 'dere', 'katil', 'dusme', 'final'],
   kar_gunu: ['yuru', 'katil', 'dusme', 'kavga', 'islanma', 'konser', 'final'],
-  buyuk_gezi: ['alay', 'alay', 'katil', 'alay', 'alay', 'dusme', 'alay', 'alay', 'sesdegis', 'alay', 'alay', 'binis', 'alay', 'alay', 'carpma', 'alay', 'alay', 'konser', 'final']
+  buyuk_gezi: ['yakin', 'alay', 'alay', 'katil', 'alay', 'alay', 'dusme', 'alay', 'alay', 'sesdegis', 'alay', 'alay', 'binis', 'alay', 'alay', 'carpma', 'alay', 'alay', 'konser', 'final']
 };
 const MEKAN_TERCIH = {
   yol_tripi: ['mekan-yaya-gecidi', 'mekan-neon', 'mekan-benzinlik', 'mekan-tapinak', 'mekan-col-vaha', 'mekan-ciftlik', 'mekan-fuji'],

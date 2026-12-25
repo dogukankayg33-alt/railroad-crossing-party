@@ -5,7 +5,7 @@ import { yedekKurgu, kurguOnar, MEKAN_IDLERI, HIKAYE_IDLERI } from '../src/kurgu
 import { uzunMeta, shortMeta } from '../src/bolum.mjs';
 const sahneler = fs.readFileSync(new URL('../render/sahneler.js', import.meta.url), 'utf8');
 
-const motor = fs.readFileSync(new URL('../render/kolaj.html', import.meta.url), 'utf8');
+const motor = fs.readFileSync(new URL('../render/kolaj.html', import.meta.url), 'utf8') + fs.readFileSync(new URL('../render/renkliler.js', import.meta.url), 'utf8');
 let hata = 0;
 const kontrol = (ok, msg) => { if (!ok) { hata++; console.error('✗', msg); } };
 const varMi = id => new RegExp(`(^|[{,\\s])'?${id.replace('-', '\\-')}'?:`, 'm').test(motor);

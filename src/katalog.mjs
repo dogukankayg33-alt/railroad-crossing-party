@@ -51,7 +51,20 @@ export const KARAKTERLER = {
   yaya: 'a real pedestrian signal box: red and green lenses are its eyes',
   kamera: 'a grey speed camera box with one big eye, robot voice',
   dolap: 'a grey railway control cabinet head with a speaker on top, deep bell',
-  okkutu: 'a black box with glowing yellow arrows, Japanese kan-kan bell'
+  okkutu: 'a black box with glowing yellow arrows, Japanese kan-kan bell',
+  // Renkliler (2026-12-25): düz renkli gövde, bir gözü gerçek geçit lambası, aksesuarlı
+  bulutcuk: 'COLOR FRIEND: fluffy sky-blue cloud body, sleepy eye + blue lamp eye, yellow beret, soft chime',
+  limonata: 'COLOR FRIEND: sunny yellow drop body, happy closed eye + amber lamp eye, little sprout leaf, xylophone voice',
+  nane: 'COLOR FRIEND: mint green bean body with a golden crown, green lamp eye, tweeting voice',
+  erik: 'COLOR FRIEND: tall purple square body with a black top hat, purple lamp eye, deep gong',
+  mandalina: 'COLOR FRIEND: orange egg body with eyelashes and a blue cap, amber lamp eye, kazoo voice',
+  kiraz: 'COLOR FRIEND: cherry red bean body with a gold star clip, red lamp eye, kan-kan bell',
+  pamuk: 'COLOR FRIEND: small white cotton-cloud body with a red scarf, sleepy eye, water-drop voice',
+  murekkep: 'COLOR FRIEND: ink-blue square robot body with ONE big white lamp eye and green antennas, robot beeps',
+  fistik: 'COLOR FRIEND: tiny pistachio green drop body with a pink flower, pink lamp eye, boop voice',
+  kakao: 'COLOR FRIEND: cocoa brown egg body with TWO red lamp eyes and a red beret, deep bell',
+  sakiz: 'COLOR FRIEND: bubblegum pink bean body with eyelashes and a blue ribbon, high bell',
+  cakil: 'COLOR FRIEND: big grey square body with cool black sunglasses and four arms, buzzing voice'
 };
 export const KARAKTER_IDLERI = Object.keys(KARAKTERLER);
 
