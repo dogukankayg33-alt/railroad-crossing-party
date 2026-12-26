@@ -136,6 +136,19 @@ function sahneOnar(s, i, hs, onceki) {
     hseed: hs, hedef: 13, seed: (hs + i * 1013) % 1e9
   };
 }
+// Karakter dengesi (2026-12-26): kullanıcı kararı — Renkliler ile klasik geçitler yarı yarıya.
+// Bir kadroda Renkli sayısı yarıyı geçerse fazlası (kahraman hariç) klasik bir geçitle değiştirilir.
+const RENKLILER = ['bulutcuk', 'limonata', 'nane', 'erik', 'mandalina', 'kiraz', 'pamuk', 'murekkep', 'fistik', 'kakao', 'sakiz', 'cakil'];
+const KLASIKLER = KARAKTER_IDLERI.filter(k => !RENKLILER.includes(k));
+export function kadroDengele(kadro, hs = 0) {
+  const k = [...kadro], sinir = Math.ceil(k.length / 2);
+  for (let i = k.length - 1, n = 0; i > 0 && k.filter(x => RENKLILER.includes(x)).length > sinir; i--, n++) {
+    if (!RENKLILER.includes(k[i])) continue;
+    const aday = KLASIKLER.filter(x => !k.includes(x)); if (!aday.length) break;
+    k[i] = aday[(hs + i * 13 + n * 7) % aday.length];
+  }
+  return k;
+}
 // final her hikâyenin son sahnesi; katılanlar sonraki sahnelerin kadrosuna eklenir (devamlılık)
 function hikayeOnar(h, k, tohum, ilkOnceki = null) {
   const hs = (tohum + k * 7919) % 1e9;
@@ -144,6 +157,7 @@ function hikayeOnar(h, k, tohum, ilkOnceki = null) {
   ham.forEach((s, i) => {
     const o = sahneOnar(s, i, hs, sahneler.length ? sahneler.at(-1).arkaplan : ilkOnceki);
     if (kadro) o.kadro = [...new Set([...kadro.filter(x => x !== o.yeni), ...o.kadro.filter(x => x !== o.yeni)])].slice(0, 6);
+    o.kadro = kadroDengele(o.kadro, hs + i);
     const cekirdek = [...new Set([...o.kadro, ...(o.yeni ? [o.yeni] : [])])];
     // eski olaylar en az 3 kişi ister; dolgu karakterler hikâye kadrosuna geçmez
     if (o.tip !== 'hikaye') for (let j = 0; o.kadro.length < 3; j++) { const c = KARAKTER_IDLERI[(hs + (i + j) * 11) % KARAKTER_IDLERI.length]; if (!o.kadro.includes(c)) o.kadro.push(c) }

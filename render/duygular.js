@@ -524,5 +524,10 @@ function segAri(c) {
 
 const YENI_OLAYLAR = { dere: segDere, yanma: segYanma, islanma: segIslanma, kavga: segKavga, korku: segKorku, agla: segAgla, carpma: segCarpma, ari: segAri };
 const _segHikaye = SEGLER.hikaye;
-SEGLER.hikaye = c => { const o = (c.p || {}).olay; return YENI_OLAYLAR[o] ? YENI_OLAYLAR[o](c) : _segHikaye(c) };
+// Konuya göre müzik (2026-12-26): ses/muzik/<tur>__<ad>.mp3 — YouTube Ses Kitaplığı parçaları
+const MUZIK_TUR = { alay: 'gezi', yuru: 'gezi', binis: 'gezi', portal: 'gezi', yaris: 'gezi', katil: 'gezi', yakin: 'gezi',
+  dusme: 'komik', carpma: 'komik', kavga: 'komik', dere: 'komik', yanma: 'komik', islanma: 'komik', sekil: 'komik', buyume: 'komik', sesdegis: 'komik', ari: 'komik',
+  korku: 'gizem', agla: 'gece', hediye: 'final', konser: 'final', final: 'final' };
+SEGLER.hikaye = c => { const o = (c.p || {}).olay; const s = YENI_OLAYLAR[o] ? YENI_OLAYLAR[o](c) : _segHikaye(c);
+  for (const e of s.ev || []) if (e.k === 'muzik' && !e.tur) e.tur = MUZIK_TUR[o] || 'gezi'; return s };
 window.HAZIR = true;

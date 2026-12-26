@@ -4,3 +4,4 @@ cikti/
 render/arkaplan/*.png
 render/parca/ham/
 ses/muzik/liste.json
+ses/muzik/*.mp3

@@ -10,7 +10,7 @@ function segAlay(c) {
   const R2 = RNG(hs * 7919 + 13); // aynı hikâyede ek kadro sabit kalsın
   const renkli = havuz.filter(k => PRESET[k].bas === 'renkli'), diger = havuz.filter(k => PRESET[k].bas !== 'renkli');
   // dolgu: önce Renkliler (parlak kalabalık), sonra diğerleri
-  while (ids.length < max && (renkli.length || diger.length)) { const h = renkli.length && (R2() < .7 || !diger.length) ? renkli : diger; ids.push(h.splice(Math.floor(R2() * h.length), 1)[0]) }
+  while (ids.length < max && (renkli.length || diger.length)) { const h = renkli.length && (R2() < .5 || !diger.length) ? renkli : diger; ids.push(h.splice(Math.floor(R2() * h.length), 1)[0]) }
   ids = ids.slice(0, max);
   const ch = ids.map(id => kisiSabit(id, hs)), n = ch.length;
   const gy = zeminY(c.bg), HB = c.HB * (kisa ? .62 : .6), sp = HB * (kisa ? .4 : .44);
