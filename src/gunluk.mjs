@@ -33,7 +33,7 @@ const deger = b => { const i = arg.indexOf(b); return i >= 0 ? arg[i + 1] : null
 const uzunVar = bayrak('--uzun') || process.env.UZUN_VIDEO === '1';
 const uzunDakika = +(deger('--dakika') || process.env.UZUN_DAKIKA || 18);
 const hikayeSayisi = uzunVar ? Math.max(2, Math.round(uzunDakika * 60 / 150)) : Math.max(1, +(process.env.HIKAYE_SAYISI || 3));
-const shortSayisi = bayrak('--short-yok') ? 0 : +(process.env.SHORT_SAYISI || 1);
+const shortSayisi = bayrak('--short-yok') ? 0 : +(process.env.SHORT_SAYISI || (uzunVar ? 1 : hikayeSayisi)); // uzun yokken her hikâyeye bir Short (keşif)
 const hikayeVideoSayisi = bayrak('--hikaye-yok') ? 0 : +(process.env.HIKAYE_VIDEO_SAYISI || (uzunVar ? 1 : hikayeSayisi)); // her biri 2-5 dk'lık ayrı hikâye videosu
 
 const gecmisYolu = path.join(kok, 'data', 'gecmis.json');
@@ -102,8 +102,8 @@ async function hazirla() {
 
   const isler = [
     ...(uzunVar ? [{ tur: 'uzun', ek: 'uzun', ep: ep.uzun, meta: uzunMeta(ep), kapakli: true, adlar: ep.hikayeAdlari, ses: (ep.turler || []).some(t => SES_HIKAYELERI.includes(t)) }] : []),
-    ...(ep.hikayeVideolari || []).slice(0, hikayeVideoSayisi).map((h, i) => ({ tur: 'hikaye', ek: `hikaye${i + 1}`, ep: h.ep, meta: hikayeMeta(h, ep), kapakli: true, ses: SES_HIKAYELERI.includes(h.tur) })),
-    ...ep.shortlar.slice(0, shortSayisi).map((x, i) => ({ tur: 'short', ek: `short${i + 1}`, ep: x.ep, meta: shortMeta(x, ep), kapakli: false }))
+    ...(ep.hikayeVideolari || []).slice(0, hikayeVideoSayisi).map((h, i) => ({ tur: 'hikaye', hikaye: h.idx, ek: `hikaye${i + 1}`, ep: { ...h.ep, kanca: true }, meta: hikayeMeta(h, ep), kapakli: true, ses: SES_HIKAYELERI.includes(h.tur) })),
+    ...ep.shortlar.slice(0, shortSayisi).map((x, i) => ({ tur: 'short', hikaye: x.hikaye, ek: `short${i + 1}`, ep: x.ep, meta: shortMeta(x, ep), kapakli: false }))
   ];
   return uret(ad, isler, { tarih: bugun, title: ep.baslik_en, baslik_jp: ep.baslik_jp, premise: ep.ozet, turler: ep.turler, hikayeler: ep.hikayeAdlari, kaynak });
 }
@@ -127,7 +127,7 @@ async function uret(ad, isler, kayit) {
     const u = await videoyaDok(v.ep, path.join(cikti, dosya), kapak ? { kapakYolu: path.join(cikti, kapak) } : {});
     console.log(`  hazır: ${dosya} (${(u.sure / 60).toFixed(1)} dk, ${(u.bayt / 1e6).toFixed(0)} MB)`);
     const meta = v.adlar ? bolumIsaretleri(v.meta, v.ep.parcalar, u.parcalar.map(p => p.sure), v.adlar) : v.meta;
-    videolar.push({ tur: v.tur, dosya, kapak, sure: u.sure, bayt: u.bayt, meta, secili: true, listeler: [LISTELER[v.tur], ...(v.ses ? [LISTELER.ses] : [])].filter(Boolean) });
+    videolar.push({ tur: v.tur, hikaye: v.hikaye, dosya, kapak, sure: u.sure, bayt: u.bayt, meta, secili: true, listeler: [LISTELER[v.tur], ...(v.ses ? [LISTELER.ses] : [])].filter(Boolean) });
   }
   const paket = {
     ad, tarih: bugun, durum: 'onay-bekliyor', olusturma: new Date().toISOString(), videolar,
@@ -165,13 +165,33 @@ async function yayinla(yol) {
   for (const v of secili) {
     if (v.youtube) { console.log('  zaten yüklü, atlandı: ' + v.youtube.url); continue; }
     console.log(`[asama] yukle-${v.tur}`);
-    const s = await yukle(path.join(cikti, v.dosya), v.meta, v.tur === 'short', v.kapak && path.join(cikti, v.kapak), v.listeler || []);
+    const s = await yukle(path.join(cikti, v.dosya), baglantiEkle(v, p), v.tur === 'short', v.kapak && path.join(cikti, v.kapak), v.listeler || []);
     v.youtube = { id: s.id, url: s.url, gizlilik: s.gizlilik, not: s.not || '' };
     kaydet();
     mesaj.push(s.url + (s.not ? `\n⚠️${s.not}` : ''));
   }
   p.durum = 'yayinlandi'; p.yayin = new Date().toISOString(); paketYaz(yol, p);
   await telegram(mesaj.join('\n'));
+}
+
+// Açıklamaya izleyiciyi kanalda tutacak bağlantılar: Short → kendi hikâyesinin videosu; hikâye → bugünün diğer hikâyeleri + son günlerin hikâyeleri.
+// (Çocuklara yönelik videolarda bitiş ekranı/kart yok; açıklama bağlantısı ve oynatma listesi kalan araçlar.)
+function baglantiEkle(v, p) {
+  const yt = id => 'https://youtu.be/' + id;
+  const bugun = p.videolar.filter(x => x !== v && x.tur === 'hikaye' && x.youtube);
+  const eski = gecmis.filter(g => g.paket !== p.ad).flatMap(g => g.hikayeVideolari || []).slice(-4).reverse();
+  const satir = [];
+  if (v.tur === 'short') {
+    const ana = bugun.find(x => x.hikaye === v.hikaye) || bugun[0];
+    if (ana) satir.push('▶ Watch the full story / フルバージョン: ' + yt(ana.youtube.id));
+  } else {
+    const ids = [...bugun.map(x => x.youtube.id), ...eski].filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
+    if (ids.length) satir.push('▶ More railroad crossing stories / ほかのお話:', ...ids.map(yt));
+  }
+  if (!satir.length) return v.meta;
+  const L = v.meta.aciklama.split('\n').filter(x => !x.startsWith("Watch more stories in today's full episode") && !x.includes('full episode on the channel'));
+  L.splice(Math.min(2, L.length), 0, '', ...satir, '');
+  return { ...v.meta, aciklama: L.join('\n').replace(/\n{3,}/g, '\n\n').slice(0, 4900) };
 }
 
 async function ana() {

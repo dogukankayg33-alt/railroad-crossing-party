@@ -560,7 +560,12 @@ async function bolumYukle(ep){EP=ep;await Promise.all([parcaYukle(),sesYukle()])
  for(let i=0;i<ep.parcalar.length;i++){const p=ep.parcalar[i];const R=RNG((p.seed||1)+i*977);const tip=SEGLER[p.tip]?p.tip:'sayim';const bg=bgSec(tip,p.arkaplan,R);await bgYukle(bg);
   const kadro=(p.kadro&&p.kadro.length?p.kadro:[]).filter(k=>PRESET[k]);while(kadro.length<3)kadro.push(pick(Object.keys(PRESET),R));
   const HB=H*(kisa?.37:.52);const s=SEGLER[tip]({seed:(p.seed||1)+i*31,bg,kadro,hedef:p.hedef||60,kisa,HB,p});const _ak=p.yeni||(p.kadro&&p.kadro.length?p.kadro[(i*7)%p.kadro.length]:kadro[0]);const adimS=p.adim||(PRESET[_ak]&&PRESET[_ak].adim)||ADIMLAR[Math.floor(R()*ADIMLAR.length)];for(const e of s.ev)if(e.k==='adim'&&!e.tur)e.tur=adimS;
-  PARCA.push({...s,tip,bg,bas:t,ilk:i===0});t+=s.dur}
+  PARCA.push({...s,tip,bg,bas:t,ilk:i===0,olay:p.olay});t+=s.dur}
+ // açılış kancası (2026-12-27): hikâyenin en hareketli anından ~4 sn önizleme, sonra hikâye baştan (ilk saniyelerde izleyici kaybını azaltır)
+ if(ep.kanca&&!kisa&&PARCA.length>=4){const en=PARCA.slice(1,-1).map((p,i)=>({p,s:(KAPAK_PUAN[p.olay]||1)-i*.01})).sort((a,b)=>b.s-a.s)[0].p;const d=4.2,VUR=['sicrama','gum','carp','pat','bom','dayak','tokat','cig','ciglik','yanma','kayan','agla'],vu=en.ev.find(e=>VUR.includes(e.k)&&e.t>1.5),t0=clamp(vu?vu.t-1.4:en.dur*.45,0,Math.max(0,en.dur-d));
+  const ev=en.ev.filter(e=>e.k!=='muzik'&&e.t>=t0&&e.t<t0+d).map(e=>({...e,t:e.t-t0}));ev.push({k:'muzik',t:0,d,bpm:120,seed:(en.ev.find(e=>e.k==='muzik')||{}).seed||7,v:.5,tur:'komik'});
+  const kanca={dur:d,draw:x=>en.draw(t0+x),cam:x=>{const c=en.cam?en.cam(t0+x):{};return{...c,z:(c.z||1)*(1.04+x*.012)}},ev,tip:en.tip,bg:en.bg,olay:en.olay,ilk:true,kanca:true};
+  PARCA[0].ilk=false;PARCA.unshift(kanca);t=0;for(const p of PARCA){p.bas=t;t+=p.dur}}
  TOPLAM=t;return{toplam:t,parcalar:PARCA.map(p=>({tip:p.tip,bg:p.bg,sure:+p.dur.toFixed(1)})),eksikArkaplan:Object.keys(IMG).filter(k=>!IMG[k]),sprite:Object.keys(SPR).length,ses:Object.keys(OB).length,muzik:MB.length}}
 function parcaBul(t){let p=PARCA[0];for(const x of PARCA)if(t>=x.bas)p=x;return p}
 function kameraUygula(c){const z=c.z||1,fx=c.fx??W/2,fy=c.fy??H/2;g.translate(fx+(c.sx||0),fy+(c.sy||0));g.scale(z,z);g.translate(-fx,-fy)}
@@ -568,10 +573,23 @@ function cizKare(tg){const p=parcaBul(tg),t=tg-p.bas;GLOWS=[];g.setTransform(1,0
  const cm=p.cam?p.cam(t):{};g.save();kameraUygula(cm);const bl=clamp(((cm.z||1)-1.035)*38,0,3.2)*W/1920;if(bl>.35)g.filter=`blur(${bl.toFixed(2)}px)`;bgCiz(p.bg);g.filter='none';p.draw(t);g.restore();parlat();vinyet();
  if(!p.ilk&&t<.45)iris(ease.out(t/.45));if(p.dur-t<.35)iris(ease.out((p.dur-t)/.35))}
 function kare(t){cizKare(t);return cv.toDataURL('image/jpeg',.9)}
-// küçük resim: bölümün kadrosu yan yana, tüm lambalar yanık
-async function kapak(){const p=PARCA[0];const R=RNG(77);const ids=[...new Set(EP.parcalar.flatMap(x=>x.kadro||[]))].filter(k=>PRESET[k]).slice(0,EP.kisa?3:6);while(ids.length<3)ids.push(pick(Object.keys(PRESET),R));
- GLOWS=[];g.setTransform(1,0,0,1,0,0);g.save();const bg=BGS[p.bg].tip==='persp'?Object.keys(BGS).find(k=>BGS[k].tip==='yatay'&&IMG[k])||p.bg:p.bg;await bgYukle(bg);bgCiz(bg);const gy=zeminY(bg)+H*.04,n=ids.length;
- ids.forEach((id,i)=>{const s=kisi(id,R);if(i===Math.floor(n/2))s.kol=Math.max(2,s.kol||0);const big=i===Math.floor(n/2);const x=W*(.12+.76*i/(n-1));ciz(s,x,gy+(big?H*.03:0),H*(big?.56:.46),{calis:true,zaman:i*.36,kolA:.55,adim:0,bak:(W/2-x)/W})});
+// küçük resim (2026-12-27): hikâyenin en hareketli anından gerçek kare + doygun renk + büyük ses yazısı (tıklanma oranı)
+const KAPAK_PUAN={dere:6,yanma:6,kavga:5,ari:5,islanma:5,carpma:5,korku:5,agla:4,yaris:4,konser:4,dusme:4,sesdegis:4,buyume:4,portal:3,alay:3,kovala:3,muz:3,domino:3,hediye:2,binis:2};
+const KAPAK_YAZI={dere:'ザブーン!',islanma:'ビショビショ!',yanma:'アチチ!',kavga:'ポカポカ!',carpma:'ドカーン!',dusme:'ドテッ!',muz:'ツルッ!',agla:'エーン!',korku:'キャー!',ari:'ブーン!',yaris:'ビューン!',buyume:'デカーイ!',sesdegis:'ヘンな音!?',portal:'ワープ!',konser:'カンカン!',alay:'カンカン!'};
+function kareSkor(){const k=document.createElement('canvas');k.width=48;k.height=27;const kg=k.getContext('2d');kg.drawImage(cv,0,0,48,27);const d=kg.getImageData(0,0,48,27).data;let L=0,S=0,n=d.length/4;for(let i=0;i<d.length;i+=4){const a=d[i],b=d[i+1],c=d[i+2],mx=Math.max(a,b,c),mn=Math.min(a,b,c);L+=(a+b+c)/3;S+=mx-mn}L/=n;S/=n;return S+Math.min(L,140)-Math.max(0,L-200)}
+async function kapak(){if(EP.kisa||PARCA.length<3)return kapakKadro();
+ const en=PARCA.slice(1,-1).map((p,i)=>({p,s:(KAPAK_PUAN[p.olay]||1)+(BGS[p.bg]&&BGS[p.bg].tip==='persp'?-3:0)-i*.01})).sort((a,b)=>b.s-a.s)[0].p;
+ const say={};EP.parcalar.forEach((x,i)=>(x.kadro||[]).forEach((k,j)=>{if(PRESET[k])say[k]=(say[k]||0)+(j===0?2:1)+(i===0?3:0)}));
+ const ids=Object.keys(say).sort((a,b)=>say[b]-say[a]).slice(0,3);
+ await kapakKadro({bg:en.bg,ids,yazi:KAPAK_YAZI[en.olay]||'カンカン!'});const k=document.createElement('canvas');k.width=1280;k.height=720;const kg=k.getContext('2d');
+ kg.filter='saturate(1.4) contrast(1.1) brightness(1.05)';kg.drawImage(cv,0,0,1280,720);kg.filter='none';
+ const yazi=KAPAK_YAZI[en.olay]||'カンカン!',F=s=>`900 ${s}px "Hiragino Sans","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif`;kg.save();kg.translate(50,34);kg.rotate(-.06);let fs_=140;kg.font=F(fs_);while(kg.measureText(yazi).width>700&&fs_>80){fs_-=10;kg.font=F(fs_)}
+ kg.textBaseline='top';kg.lineJoin='round';kg.lineWidth=32;kg.strokeStyle='#1b1030';kg.strokeText(yazi,0,0);kg.lineWidth=16;kg.strokeStyle='#fff';kg.strokeText(yazi,0,0);const gr=kg.createLinearGradient(0,0,0,fs_);gr.addColorStop(0,'#ffe23a');gr.addColorStop(1,'#ff4a1c');kg.fillStyle=gr;kg.fillText(yazi,0,0);kg.restore();
+ kg.lineWidth=14;kg.strokeStyle='#ffd400';kg.strokeRect(7,7,1266,706);return k.toDataURL('image/jpeg',.92)}
+// eski küçük resim: bölümün kadrosu yan yana, tüm lambalar yanık (Short ve çok kısa bölümler)
+async function kapakKadro(o={}){const p=PARCA[0];const R=RNG(77);const ids=o.ids&&o.ids.length?[...o.ids]:[...new Set(EP.parcalar.flatMap(x=>x.kadro||[]))].filter(k=>PRESET[k]).slice(0,EP.kisa?3:6);while(ids.length<3)ids.push(pick(Object.keys(PRESET),R));
+ GLOWS=[];g.setTransform(1,0,0,1,0,0);g.save();const p0=o.bg?{bg:o.bg}:p;const bg=BGS[p0.bg].tip==='persp'?Object.keys(BGS).find(k=>BGS[k].tip==='yatay'&&IMG[k])||p0.bg:p0.bg;await bgYukle(bg);bgCiz(bg);const gy=zeminY(bg)+H*.04,n=ids.length;
+ ids.forEach((id,i)=>{const s=kisi(id,R);if(i===Math.floor(n/2))s.kol=Math.max(2,s.kol||0);const big=i===Math.floor(n/2),B=o.ids?1.22:1;const x=W*(o.ids?.2+.6*i/(n-1):.12+.76*i/(n-1));ciz(s,x,gy+(big?H*.03:0)+(o.ids?H*.06:0),H*(big?.56:.46)*B,{calis:true,zaman:i*.36,kolA:.55,adim:0,bak:(W/2-x)/W})});
  g.restore();parlat();vinyet();const k=document.createElement('canvas');k.width=1280;k.height=720;const kg=k.getContext('2d');if(EP.kisa){kg.drawImage(cv,0,(H-W*720/1280)/2,W,W*720/1280,0,0,1280,720)}else kg.drawImage(cv,0,0,1280,720);return k.toDataURL('image/jpeg',.9)}
 
 // ============================================================ kodlama (WebCodecs → WebM, parça parça diske)

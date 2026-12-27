@@ -110,7 +110,7 @@ export function hikayeMeta(h, ep) {
   if (baslik.length > 100) baslik = baslik.slice(0, 100);
   const aciklama = [
     `${h.ad} — a wordless railroad crossing story for kids. 🚦🚃`, SOZSUZ,
-    `Watch more stories in today's full episode: ${ep.baslik_en}`, '', COK_DILLI, '', ABONE, '',
+    '', COK_DILLI, '', ABONE, '',
     hashtagSatiri(['#railroadcrossing', '#踏切アニメ', '#kidscartoon'], ep)
   ].join('\n');
   return { baslik, aciklama, etiketler: etiketler(ep, 'railroad crossing story') };
@@ -120,7 +120,7 @@ export function shortMeta(s, ep) {
   let baslik = `${s.baslik_en} 🚦 #shorts #踏切`;
   if (baslik.length > 100) baslik = baslik.slice(0, 100);
   const aciklama = [
-    `${s.baslik_en} — full episode on the channel: ${ep.baslik_en}`, SOZSUZ, '', ABONE, '',
+    `${s.baslik_en} — a wordless railroad crossing cartoon for kids. 🚦`, SOZSUZ, '', ABONE, '',
     hashtagSatiri(['#shorts', '#railroadcrossing', '#踏切アニメ', '#fumikiri'], ep)
   ].join('\n');
   return { baslik, aciklama, etiketler: etiketler(ep, 'shorts', 'railroad crossing shorts') };

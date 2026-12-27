@@ -176,14 +176,16 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
   if (!hikayeler.length) throw new Error('kurguda geçerli hikâye yok');
   const parcalar = hikayeler.flatMap(h => h.sahneler);
   // Short: bir hikâyenin ilk sahnesi + en hareketli 3 sahne + final (dikey, ~55 sn)
-  const shortHam = (Array.isArray(b.shortlar) && b.shortlar.length ? b.shortlar : [{ hikaye: 0 }]).slice(0, 2);
+  const verilen = Array.isArray(b.shortlar) && b.shortlar.length ? b.shortlar : [{ hikaye: 0 }];
+  // hepsi: her hikâyeye bir Short (Claude'un o hikâye için başlığı varsa o, yoksa hikâyenin adı)
+  const shortHam = hepsi ? hikayeler.map((h, i) => verilen.find(s => +s?.hikaye === i) || { hikaye: i, baslik_en: h.ad }) : verilen.slice(0, 2);
   // tek hikâye videosu (2-3 dk, 16:9): uzun videonun başlık hikâyesi (0) ve Short'un hikâyesi dışından seçilir
   const shortIdx = shortHam.map(s => Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0)));
   const aday = hikayeler.map((_, i) => i).filter(i => i !== 0 && !shortIdx.includes(i));
   const hv = aday.length ? aday : hikayeler.map((_, i) => i).filter(i => !shortIdx.includes(i));
   // hepsi: uzun video yokken her hikâye kendi videosu olur (Short'unki dahil)
-  const hikayeVideolari = (hepsi ? hikayeler.map((_, i) => i) : hv.length ? hv : [0]).map(i => hikayeler[i]).map(h => ({
-    tur: h.tur, ad: h.ad || 'A Railroad Crossing Story!', ad_jp: h.ad_jp,
+  const hikayeVideolari = (hepsi ? hikayeler.map((_, i) => i) : hv.length ? hv : [0]).map(i => [hikayeler[i], i]).map(([h, idx]) => ({
+    idx, tur: h.tur, ad: h.ad || 'A Railroad Crossing Story!', ad_jp: h.ad_jp,
     ep: { kisa: false, parcalar: h.sahneler.map(x => ({ ...x })) }
   }));
   const shortlar = shortHam.map((s, i) => {
@@ -191,7 +193,7 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
     const orta = h.sahneler.slice(1, -1), puan = x => ({ katil: 3, hediye: 3, dusme: 3, binis: 2, portal: 2, muz: 3, domino: 2, kovala: 3, alay: 4, yakin: 4, dere: 5, yanma: 5, kavga: 5, ari: 5, konser: 5, sesdegis: 5, yaris: 5, korku: 4, islanma: 4, agla: 4, carpma: 4 })[x.olay] || 1;
     const sec = [...orta].sort((a, c) => puan(c) - puan(a)).slice(0, 3);
     const sahne = [h.sahneler[0], ...orta.filter(x => sec.includes(x)), h.sahneler.at(-1)].map(x => ({ ...x }));
-    return { baslik_en: metin(s?.baslik_en, 70) || metin(b.baslik_en, 70) || 'Railroad Crossing Adventure', ep: { kisa: true, parcalar: sahne } };
+    return { hikaye: Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0)), baslik_en: metin(s?.baslik_en, 70) || metin(b.baslik_en, 70) || 'Railroad Crossing Adventure', ep: { kisa: true, parcalar: sahne } };
   });
   return {
     baslik_jp: metin(b.baslik_jp, 40) || '踏切カンカン大冒険',
