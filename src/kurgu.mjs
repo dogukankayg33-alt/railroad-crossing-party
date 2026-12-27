@@ -168,11 +168,11 @@ function hikayeOnar(h, k, tohum, ilkOnceki = null) {
 }
 
 // ham: { baslik_jp, baslik_en, aciklama, etiketler, ozet, hikayeler:[{tur, ad, sahneler:[{olay,arkaplan,kadro,yeni?,arac?}]}], shortlar:[{baslik_en, hikaye}] }
-export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOString().slice(0, 10) } = {}) {
+export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOString().slice(0, 10), hepsi = false } = {}) {
   const b = ham && typeof ham === 'object' ? ham : {};
   const tohum = hash(tarih + (b.baslik_en || ''));
   const hikayeler = [];
-  for (const [k, h] of (Array.isArray(b.hikayeler) ? b.hikayeler : []).slice(0, hikayeSayisi + 1).entries()) { const o = hikayeOnar(h, k, tohum, hikayeler.at(-1)?.sahneler.at(-1).arkaplan); if (o.sahneler.length >= 4) hikayeler.push(o) }
+  for (const [k, h] of (Array.isArray(b.hikayeler) ? b.hikayeler : []).slice(0, hepsi ? hikayeSayisi : hikayeSayisi + 1).entries()) { const o = hikayeOnar(h, k, tohum, hikayeler.at(-1)?.sahneler.at(-1).arkaplan); if (o.sahneler.length >= 4) hikayeler.push(o) }
   if (!hikayeler.length) throw new Error('kurguda geçerli hikâye yok');
   const parcalar = hikayeler.flatMap(h => h.sahneler);
   // Short: bir hikâyenin ilk sahnesi + en hareketli 3 sahne + final (dikey, ~55 sn)
@@ -181,7 +181,8 @@ export function kurguOnar(ham, { hikayeSayisi = 4, tarih = new Date().toISOStrin
   const shortIdx = shortHam.map(s => Math.min(hikayeler.length - 1, Math.max(0, +s?.hikaye || 0)));
   const aday = hikayeler.map((_, i) => i).filter(i => i !== 0 && !shortIdx.includes(i));
   const hv = aday.length ? aday : hikayeler.map((_, i) => i).filter(i => !shortIdx.includes(i));
-  const hikayeVideolari = (hv.length ? hv : [0]).map(i => hikayeler[i]).map(h => ({
+  // hepsi: uzun video yokken her hikâye kendi videosu olur (Short'unki dahil)
+  const hikayeVideolari = (hepsi ? hikayeler.map((_, i) => i) : hv.length ? hv : [0]).map(i => hikayeler[i]).map(h => ({
     tur: h.tur, ad: h.ad || 'A Railroad Crossing Story!', ad_jp: h.ad_jp,
     ep: { kisa: false, parcalar: h.sahneler.map(x => ({ ...x })) }
   }));

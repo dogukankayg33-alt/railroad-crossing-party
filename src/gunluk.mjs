@@ -28,10 +28,13 @@ const arg = process.argv.slice(2);
 const bayrak = b => arg.includes(b);
 const deger = b => { const i = arg.indexOf(b); return i >= 0 ? arg[i + 1] : null; };
 
-const uzunDakika = +(deger('--dakika') || process.env.UZUN_DAKIKA || 18); // 2026-12-24: türün hit videoları 14-26 dk (izlenme süresi = para kazanma şartı)
-const hikayeSayisi = Math.max(2, Math.round(uzunDakika * 60 / 150)); // her hikâye ~2-3 dk (referans kanalın en çok izlenen uzunluğu)
+// 2026-12-27: kanalda 20 dk'lık videolar az, 2-5 dk'lıklar çok izleniyor → varsayılan: uzun video yok, her hikâye ayrı 16:9 video.
+// Eski davranış (uzun derleme + 1 hikâye) için --uzun veya UZUN_VIDEO=1.
+const uzunVar = bayrak('--uzun') || process.env.UZUN_VIDEO === '1';
+const uzunDakika = +(deger('--dakika') || process.env.UZUN_DAKIKA || 18);
+const hikayeSayisi = uzunVar ? Math.max(2, Math.round(uzunDakika * 60 / 150)) : Math.max(1, +(process.env.HIKAYE_SAYISI || 3));
 const shortSayisi = bayrak('--short-yok') ? 0 : +(process.env.SHORT_SAYISI || 1);
-const hikayeVideoSayisi = bayrak('--hikaye-yok') ? 0 : +(process.env.HIKAYE_VIDEO_SAYISI || 1); // günde ayrıca yüklenen 2-3 dk'lık tek hikâye videosu
+const hikayeVideoSayisi = bayrak('--hikaye-yok') ? 0 : +(process.env.HIKAYE_VIDEO_SAYISI || (uzunVar ? 1 : hikayeSayisi)); // her biri 2-5 dk'lık ayrı hikâye videosu
 
 const gecmisYolu = path.join(kok, 'data', 'gecmis.json');
 const gecmis = fs.existsSync(gecmisYolu) ? JSON.parse(fs.readFileSync(gecmisYolu, 'utf8')) : [];
@@ -91,14 +94,14 @@ async function hazirla() {
   console.log('[asama] plan');
   const { ham, kaynak } = await planAl();
   let ep;
-  try { ep = kurguOnar(ham, { hikayeSayisi, tarih: bugun }); }
-  catch (e) { console.warn('Kurgu onarılamadı, yedek kurgu →', e.message); ep = kurguOnar(yedekKurgu(Date.now(), gecmis, hikayeSayisi), { hikayeSayisi, tarih: bugun }); }
+  try { ep = kurguOnar(ham, { hikayeSayisi, tarih: bugun, hepsi: !uzunVar }); }
+  catch (e) { console.warn('Kurgu onarılamadı, yedek kurgu →', e.message); ep = kurguOnar(yedekKurgu(Date.now(), gecmis, hikayeSayisi), { hikayeSayisi, tarih: bugun, hepsi: !uzunVar }); }
   console.log(`Plan (${kaynak}): ${ep.baslik_jp} / ${ep.baslik_en} — ${(ep.hikayeAdlari || []).join(' | ')} — ${ep.uzun.parcalar.length} sahne`);
   const ad = `${bugun}-${Date.now().toString(36)}`;
   fs.writeFileSync(path.join(cikti, `${ad}.json`), JSON.stringify({ ham, ep }, null, 2));
 
   const isler = [
-    { tur: 'uzun', ek: 'uzun', ep: ep.uzun, meta: uzunMeta(ep), kapakli: true, adlar: ep.hikayeAdlari, ses: (ep.turler || []).some(t => SES_HIKAYELERI.includes(t)) },
+    ...(uzunVar ? [{ tur: 'uzun', ek: 'uzun', ep: ep.uzun, meta: uzunMeta(ep), kapakli: true, adlar: ep.hikayeAdlari, ses: (ep.turler || []).some(t => SES_HIKAYELERI.includes(t)) }] : []),
     ...(ep.hikayeVideolari || []).slice(0, hikayeVideoSayisi).map((h, i) => ({ tur: 'hikaye', ek: `hikaye${i + 1}`, ep: h.ep, meta: hikayeMeta(h, ep), kapakli: true, ses: SES_HIKAYELERI.includes(h.tur) })),
     ...ep.shortlar.slice(0, shortSayisi).map((x, i) => ({ tur: 'short', ek: `short${i + 1}`, ep: x.ep, meta: shortMeta(x, ep), kapakli: false }))
   ];
