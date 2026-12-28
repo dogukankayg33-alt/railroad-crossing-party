@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
 import { claudeHikaye } from './hikaye.mjs';
+import { gununIlhami, mevsimNotu } from './ilham.mjs';
 import { yedekKurgu, kurguOnar, SES_HIKAYELERI } from './kurgu.mjs';
 import { uzunMeta, shortMeta, hikayeMeta, derlemeMeta, bolumIsaretleri } from './bolum.mjs';
 import { videoyaDok } from './render.mjs';
@@ -42,12 +43,14 @@ const bugun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).
 const cikti = path.join(kok, 'cikti');
 fs.mkdirSync(cikti, { recursive: true });
 
+const ilham = gununIlhami(gecmis, bugun, hikayeSayisi);
 async function planAl() {
+  console.log('Günün fikirleri: ' + ilham.etiket.join(' | '));
   if (deger('--bolum')) return { ham: JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')), kaynak: 'dosya' };
   if (bayrak('--yedek-hikaye')) return { ham: yedekKurgu(Date.now(), gecmis, hikayeSayisi), kaynak: 'yedek' };
   try {
     console.log('Claude günün planını yazıyor…');
-    return { ham: await claudeHikaye(gecmis, hikayeSayisi), kaynak: 'claude' };
+    return { ham: await claudeHikaye(gecmis, hikayeSayisi, ilham, mevsimNotu(bugun)), kaynak: 'claude' };
   } catch (e) {
     const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message;
     console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden);
@@ -105,7 +108,7 @@ async function hazirla() {
     ...(ep.hikayeVideolari || []).slice(0, hikayeVideoSayisi).map((h, i) => ({ tur: 'hikaye', hikaye: h.idx, ek: `hikaye${i + 1}`, ep: { ...h.ep, kanca: true }, meta: hikayeMeta(h, ep), kapakli: true, ses: SES_HIKAYELERI.includes(h.tur) })),
     ...ep.shortlar.slice(0, shortSayisi).map((x, i) => ({ tur: 'short', hikaye: x.hikaye, ek: `short${i + 1}`, ep: x.ep, meta: shortMeta(x, ep), kapakli: false }))
   ];
-  return uret(ad, isler, { tarih: bugun, title: ep.baslik_en, baslik_jp: ep.baslik_jp, premise: ep.ozet, turler: ep.turler, hikayeler: ep.hikayeAdlari, kaynak });
+  return uret(ad, isler, { tarih: bugun, title: ep.baslik_en, baslik_jp: ep.baslik_jp, premise: ep.ozet, turler: ep.turler, hikayeler: ep.hikayeAdlari, kaynak, ilhamlar: kaynak === 'claude' ? ilham.ilhamlar : [] });
 }
 
 async function derlemeHazirla(hedefDk) {

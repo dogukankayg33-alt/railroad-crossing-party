@@ -84,9 +84,11 @@ Rules:
 - "baslik_jp": catchy Japanese title in the style of 踏切アニメ channels, under 30 characters. "baslik_en": catchy English title under 60 characters, 0-1 emoji, true to the content. Never use other brands' or franchises' names (no Sprunki, Incredibox, Minecraft, Poppy Playtime, etc.).
 - "aciklama": 2-3 English sentences for parents listing the stories. "etiketler": 6-10 short English phrases that parents and kids actually type into YouTube search for THIS episode's ideas (e.g. "funny train cartoon", "halloween train", "color crossing"), most-searched first, 1-4 words each, no channel name. "ozet": one line naming the stories' ideas (used to avoid repeats).`;
 
-export async function claudeHikaye(gecmis = [], hikayeSayisi = 4) {
+export async function claudeHikaye(gecmis = [], hikayeSayisi = 4, ilham = null, mevsim = '') {
   const client = new Anthropic();
-  const son = gecmis.slice(-14).map(g => `- ${g.tarih}: ${g.title || g.baslik_en} — ${g.premise || g.ozet}${g.turler ? ` [types: ${g.turler.join(', ')}]` : ''}`).join('\n') || '- (no videos yet)';
+  const son = gecmis.slice(-21).map(g => `- ${g.tarih}: ${g.title || g.baslik_en} — ${g.premise || g.ozet}${g.hikayeler ? ` | stories: ${g.hikayeler.join(' / ')}` : ''}${g.turler ? ` [types: ${g.turler.join(', ')}]` : ''}`).join('\n') || '- (no videos yet)';
+  // günün fikir tohumları: her gün farklı, daha önce kullanılmamış fikirler (src/ilham.mjs)
+  const tohum = ilham ? `\n\nTODAY'S IDEAS (build the stories on these, add your own twists):\n- Story 1 (the big tour): ${ilham.tur}\n${ilham.fikirler.map((f, i) => `- Story ${i + 2}: ${f}`).join('\n')}` : '';
   const yanit = await client.beta.messages.stream({
     model: 'claude-opus-5-5',
     max_tokens: 32000,
@@ -94,7 +96,7 @@ export async function claudeHikaye(gecmis = [], hikayeSayisi = 4) {
     fallbacks: 'default',
     output_config: { effort: 'high', format: { type: 'json_schema', schema: SEMA } },
     system: SISTEM,
-    messages: [{ role: 'user', content: `Recent days (do NOT repeat these stories, story types or heroes):\n${son}\n\nWrite today's set: exactly ${hikayeSayisi} stories.` }]
+    messages: [{ role: 'user', content: `Recent days (do NOT repeat these stories, story types or heroes):\n${son}\n\n${mevsim}${tohum}\n\nWrite today's set: exactly ${hikayeSayisi} stories.` }]
   }).finalMessage();
   if (yanit.stop_reason === 'refusal') throw new Error(`Claude planı reddetti: ${yanit.stop_details?.category ?? 'bilinmiyor'}`);
   if (yanit.stop_reason === 'max_tokens') throw new Error('Claude yanıtı max_tokens sınırında kesildi');
