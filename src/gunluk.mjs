@@ -101,10 +101,10 @@ async function ucHazirla() {
   console.log('[asama] plan');
   let ham, kaynak;
   if (deger('--bolum')) { ham = JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')); kaynak = 'dosya' }
-  else if (bayrak('--yedek-hikaye')) { ham = ucYedek(Date.now() % 1e9, ucSayisi); kaynak = 'yedek' }
+  else if (bayrak('--yedek-hikaye')) { ham = ucYedek(Date.now() % 1e9, ucSayisi, gecmis); kaynak = 'yedek' }
   else try { console.log('Claude günün 3D Shorts planını yazıyor…'); ham = await ucPlanClaude(gecmis, ucSayisi, mevsimNotu(bugun)); kaynak = 'claude' }
-  catch (e) { const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message; console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden); await telegram(`⚠️ Railroad Crossing Party: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`); ham = ucYedek(Date.now() % 1e9, ucSayisi); kaynak = 'yedek' }
-  const plan = ucOnar(ham, { adet: ucSayisi, tarih: bugun });
+  catch (e) { const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message; console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden); await telegram(`⚠️ Railroad Crossing Party: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`); ham = ucYedek(Date.now() % 1e9, ucSayisi, gecmis); kaynak = 'yedek' }
+  const plan = ucOnar(ham, { adet: ucSayisi, tarih: bugun, gecmis });
   console.log(`Plan (${kaynak}): ` + plan.shortlar.map(s => `[${s.kalip}] ${s.baslik_en}`).join(' | '));
   const ad = `${bugun}-${Date.now().toString(36)}`;
   fs.writeFileSync(path.join(cikti, `${ad}.json`), JSON.stringify({ ham, plan }, null, 2));

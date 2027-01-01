@@ -240,6 +240,7 @@ function sahneKur(tex, ufuk = .55) {
   const D = 34, fh = 2 * (D + 11) * Math.tan(THREE.MathUtils.degToRad(CAM.fov / 2)) * 1.18;
   if (tex) { const ia = tex.image.width / tex.image.height, fw = Math.max(fh * ia, fh * CAM.aspect * 1.2); const h2 = fw / ia;
     ARKA = new THREE.Mesh(new THREE.PlaneGeometry(fw, h2), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false })); ARKA.position.set(0, 1.55 + (ufuk - .5) * h2, -D); ARKA.renderOrder = -1; SC.add(ARKA);
+    const ayna = new THREE.Mesh(ARKA.geometry, ARKA.material); ayna.scale.y = -1; ayna.position.set(0, ARKA.position.y - h2, -D); ayna.renderOrder = -1; SC.add(ayna);
     // düzlemin altından taşan bakışlar için fotoğrafın alt şeridinin ortalama rengi
     const c = document.createElement('canvas'); c.width = 16; c.height = 4; const g = c.getContext('2d'); g.drawImage(tex.image, 0, tex.image.height * .94, tex.image.width, tex.image.height * .06, 0, 0, 16, 4); const d = g.getImageData(0, 0, 16, 4).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2] } const n = d.length / 4; SC.background = new THREE.Color().setRGB(r / n / 255, gg / n / 255, b / n / 255, THREE.SRGBColorSpace) }
   else SC.background = new THREE.Color(0x9fd3ff);
@@ -451,12 +452,146 @@ KALIP.kaos = ({ R, kadro, seed }) => {
   } };
 };
 
+// ---------------------------------------------------------------- ek sahne nesneleri (2027-01-01 gece)
+function rayYap(sc, z = -1.6) { const g = new THREE.Group(); const rm = mat('rayM', { color: 0x9a9ea3, metalness: .9, roughness: .35 }), tm = mat('travers', { color: 0x5a4030, roughness: .85 });
+  for (const s of [-1, 1]) { const r = kutu(60, .1, .08, rm, .02); r.position.set(0, .12, z + s * .5); g.add(r) }
+  for (let i = 0; i < 80; i++) { const t = kutu(.22, .08, 1.5, tm, .02); t.position.set(-24 + i * .6, .04, z); g.add(t) } golgeli(g); sc.add(g); return g }
+const TREN_RENK = [[0xf4f6f8, 0x1d4fa3], [0xfdd835, 0xe8262b], [0xe8262b, 0xf4f4f2], [0x22b35a, 0xfdd835], [0xff6fae, 0x8a4bff]];
+function trenYap(sc, [govR, bantR], n = 3) { const g = new THREE.Group(); const gm = mat('tg' + govR, { color: govR, roughness: .35, metalness: .15 }), bm = mat('tb' + bantR, { color: bantR, roughness: .4 }), cm = mat('tcam', { color: 0x1d2a38, roughness: .08, metalness: .6 }), tk = M.siyah();
+  for (let i = 0; i < n; i++) { const v = new THREE.Group(); v.position.x = -i * 3.55; g.add(v);
+    const b = kutu(3.4, 1.45, 1.2, gm, .14); b.position.y = 1.0; v.add(b); const bn = kutu(3.42, .22, 1.22, bm, .04); bn.position.y = .62; v.add(bn);
+    for (let j = 0; j < 4; j++) for (const s of [-1, 1]) { const c = kutu(.55, .45, .04, cm, .05); c.position.set(-1.2 + j * .8, 1.25, s * .61); v.add(c) }
+    for (const x of [-1.15, 1.15]) for (const s of [-1, 1]) { const w = silindir(.2, .1, tk, 18); w.rotation.x = Math.PI / 2; w.position.set(x, .28, s * .5); v.add(w) }
+    if (i === 0) { const burun = kutu(.5, 1.2, 1.15, gm, .3); burun.position.set(1.85, .9, 0); v.add(burun); const on = kutu(.06, .6, .9, cm, .05); on.position.set(2.1, 1.25, 0); v.add(on);
+      for (const s of [-1, 1]) { const goz = new THREE.Mesh(new THREE.SphereGeometry(.17, 20, 14), M.beyaz()); goz.position.set(2.12, 1.3, s * .22); goz.scale.x = .5; v.add(goz); const gb = new THREE.Mesh(new THREE.SphereGeometry(.08, 12, 10), M.siyah()); gb.position.set(2.19, 1.28, s * .2); v.add(gb);
+        const f = lamba(0xfff3c8, .09, false); f.rotation.y = Math.PI / 2; f.position.set(2.1, .62, s * .38); f.userData.yak(1); v.add(f) } } }
+  golgeli(g); sc.add(g); return g }
+function kupaYap(sc) { const p = []; for (let i = 0; i <= 12; i++) { const t = i / 12; p.push(new THREE.Vector2([.18, .16, .06, .05, .12, .3, .34, .32][Math.min(7, Math.floor(t * 8))], t * .8)) }
+  const m = new THREE.Mesh(new THREE.LatheGeometry(p, 32), new THREE.MeshStandardMaterial({ color: 0xffc83d, metalness: 1, roughness: .22, emissive: 0x553300, emissiveIntensity: .4 })); golgeli(m); sc.add(m); return m }
+function bitisYap(sc, z) { const g = new THREE.Group(); const dm = mat('bitisD', { color: 0xf4f4f2 }); for (const s of [-1, 1]) { const d = silindir(.06, 3.8, dm, 12); d.position.set(s * 2.4, 1.9, z); g.add(d) }
+  const dk = tuval('dama', 512, 64, (c, w, h) => { for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? '#111' : '#fff'; c.fillRect(i * 32, j * 32, 32, 32) } });
+  const b = new THREE.Mesh(new THREE.PlaneGeometry(4.8, .6), new THREE.MeshStandardMaterial({ map: dk, side: THREE.DoubleSide })); b.position.set(0, 3.5, z); g.add(b); golgeli(g); sc.add(g); return g }
+function meyveTop(sc, tur, r = .35) { const sk = { karpuz: [1.05, .95, 1], ananas: [.82, 1.15, .82], balkabagi: [1.1, .82, 1.1], portakal: [.95, .95, .95] }[tur] || [1, 1, 1];
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), mat('mv' + tur, { map: MEYVE_DOKU[tur](), roughness: tur === 'portakal' ? .8 : .45 })); m.scale.set(...sk); golgeli(m); sc.add(m); return m }
+
+// 6) TREN: nöbetçi geçitler yaramaz birini durdurur, tren geçerken rüzgâr savurur; karşıdan sürpriz ikinci tren, yaramaz çatıya zıplayıp gider, sersem döner
+KALIP.tren = ({ R, kadro, seed }) => {
+  const dur = 27.5; rayYap(SC, -1.6); const G0 = karakter({ ...kadro[0], kol: true }), G1 = karakter({ ...kadro[1], kol: true }), Y = karakter(kadro[2]); [G0, G1, Y].forEach(k => SC.add(k.kok));
+  G0.kok.position.set(-1.45, 0, .5); G1.kok.position.set(1.45, 0, .5); const c1 = pick(TREN_RENK, R), c2 = pick(TREN_RENK.filter(c => c !== c1), R);
+  const T1 = trenYap(SC, c1), T2 = trenYap(SC, c2); T2.rotation.y = Math.PI; const ss = sersemYap(SC); const kf = new Bulut(SC, 220, PD.kare()), dm = new Bulut(SC, 40, PD.duman());
+  const ev = [{ k: 'muzik', t: 0, d: dur, bpm: 124, seed, v: .3, tur: 'komik' }, { k: 'adim', t: .6, d: 1.8, hiz: 5, v: .45 }];
+  zilEv(ev, G0.tf, 2.6, 10, .7); zilEv(ev, G1.tf, 2.6, 10, .5, 1.08);
+  ev.push({ k: 'adim', t: 3.2, d: 1, hiz: 6, v: .4 }, { k: 'bonk', t: 4.0, v: .9 }, { k: 'awawa', t: 4.05, v: .7 }, { k: 'dusus', t: 4.6, v: .7 }, { k: 'adim', t: 5.6, d: 1.2, hiz: 3, v: .3, tur: 'sinsi' }, { k: 'homur', t: 7.0, v: .5 },
+    { k: 'korna', t: 7.6, d: .6, v: .6, tip: 'hizli' }, { k: 'korna', t: 8.7, d: 1, v: .9, tip: 'hizli' }, { k: 'tren', t: 9.8, d: 3.8, v: .8, hiz: .9, tip: 'hizli', yon: 1 }, { k: 'fwoosh', t: 10.2, v: .5 },
+    { k: 'fanfar', t: 12.9, d: .8, v: .35 }, { k: 'adim', t: 13.2, d: 1.3, hiz: 5, v: .4 }, { k: 'korna', t: 14.9, d: 1.2, v: 1, tip: 'yuk' }, { k: 'ciglik', t: 15.3, v: .7 }, { k: 'boing', t: 15.4, v: .8 },
+    { k: 'tren', t: 16.2, d: 3.6, v: .8, hiz: .9, tip: 'yuk', yon: -1 }, { k: 'gum', t: 17.4, v: .7 }, { k: 'kahkaha', t: 17.7, v: .6 }, { k: 'adim', t: 20.5, d: 2, hiz: 3, v: .4 }, { k: 'fanfar', t: 23.3, d: 1.5, v: .6 }, { k: 'alkis', t: 23.6, d: 3, v: .5 });
+  zilEv(ev, Y.tf, 23.5, 3.5, .5, 1.2);
+  const anlar = [[0, [0, 2.1, 11.5], [0, 1.4, 0]], [2.8, [.5, 1.6, 7], [.3, 1.1, 1]], [5.6, [0, 1.7, 8], [0, 1.2, .6]], [8.6, [0, 2.2, 12.5], [0, 1.4, -.5]], [12.6, [0, 2.2, 12.5], [0, 1.4, -.5]], [14.4, [0, 2.4, 12], [0, 1.6, -1]], [16.2, [-1, 3.6, 12.5], [-1.5, 2.6, -1.6]], [19, [0, 2.2, 12], [0, 1.4, -.5]], [23, [0, 2, 10.5], [0, 1.4, .5]], [dur, [0, 1.9, 9.8], [0, 1.4, .5]]];
+  return { dur, ev, guncelle(t) {
+    const alarm = t > 2.6 && t < 12.8, acik = t >= 12.8 && t < 14.9, alarm2 = t >= 14.9 && t < 19.5; let sars = 0;
+    const gecis1 = t > 10.3 && t < 13.2, gecis2 = t > 16.6 && t < 19.5; const ruzgar = (gecis1 ? Math.sin(seg01(t, 10.3, 13.2) * Math.PI) : 0) + (gecis2 ? Math.sin(seg01(t, 16.6, 19.5) * Math.PI) : 0);
+    T1.position.set(-11 + Math.max(0, t - 9.3) * 6.5, 0, -1.6); T1.visible = t > 9 && t < 13.6; T2.position.set(11 - Math.max(0, t - 15.6) * 6.5, 0, -1.6); T2.visible = t > 15.3 && t < 20;
+    if (ruzgar > .2) sars = .03 * ruzgar;
+    [G0, G1].forEach((g, i) => { const kap = alarm || alarm2; let st = { calis: kap, isik: kap ? 1 : .3, kolA: kap ? .57 : (t > 22.5 ? .9 : .3), dans: t > 23 ? 1 : (t < 2.6 ? .4 : 0), yan: -ruzgar * .25, hiz: 1.8 };
+      if (i === 0 && t > 3.75 && t < 4.2) { g.kok.rotation.y = lerp(0, .9, seg01(t, 3.75, 3.95)) * (1 - seg01(t, 4.0, 4.2)); st.kolA = .57 + Math.sin(seg01(t, 3.75, 4.1) * Math.PI) * .5 } else g.kok.rotation.y = 0;
+      if (i === 1) g.kok.position.x = t < 7.4 ? lerp(1.45, .7, ease.io(seg01(t, 5.6, 6.2))) : lerp(.7, 1.45, ease.io(seg01(t, 7.4, 8.0)));
+      if (t > 16 && t < 18.5) st.sersem = .8; poz(g, st, t) });
+    // yaramaz
+    let st = {}; ss.ayar(V(0, 0, 0), t, 0); Y.kok.visible = !(t > 18.6 && t < 20.5); Y.gov.rotation.z = 0;
+    if (t < 2.5) st = yuru(Y, 4.2, 1.3, .2, 1.3, t, .6, 2.4, { isik: .6 });
+    else if (t < 4.0) { const q = seg01(t, 3.2, 4.0); Y.kok.position.set(.2, 0, lerp(1.3, .3, q)); Y.kok.rotation.y = Math.PI; st = { amp: q > 0 && q < 1 ? 1 : 0, faz: t * 9, isik: .6, bak: 0 } }
+    else if (t < 5.6) { const q = seg01(t, 4.0, 4.6); Y.kok.position.set(.2 + q * .3, Math.sin(q * Math.PI) * .9, lerp(.3, 1.9, q)); Y.kok.rotation.y = 0; st = { isik: .2, sersem: 1, kolA: 0, sq: t > 4.6 && t < 4.75 ? .2 : 0 }; if (t > 4.6) ss.ayar(Y.kok.position.clone().add(V(0, Y.boy * Y.taban, 0)), t, 1) }
+    else if (t < 7.4) { const q = seg01(t, 5.6, 7.0); Y.kok.position.set(lerp(.5, .9, q), 0, lerp(1.9, .9, q)); Y.kok.rotation.y = Math.PI * .8; st = { amp: .5, faz: t * 5, cokme: .35, isik: .3, bak: .5 } }
+    else if (t < 13.2) { Y.kok.position.set(.9, 0, 1.4); Y.kok.rotation.y = 0; st = { isik: .3, yan: -ruzgar * .5 - (t < 9 ? .15 : 0), kolA: 0, basEgim: t < 9 ? .3 : 0 }; if (gecis1) { Y.kok.rotation.y = Math.sin(t * 14) * ruzgar * .6 } }
+    else if (t < 15.3) { st = yuru(Y, .9, 1.4, -.3, -1.6, t, 13.2, 14.5, { calis: true, isik: 1 }); if (t >= 14.5) { Y.kok.position.set(-.3, .12, -1.6); Y.kok.rotation.y = 0; st = { calis: true, isik: 1, dans: 1, kolA: .8 } } }
+    else if (t < 17.4) { const q = seg01(t, 15.3, 17.4); Y.kok.position.set(-.3, .12 + Math.sin(Math.min(1, q * 1.6) * Math.PI * .5) * 3.1 - (q > .75 ? (q - .75) * 5.5 : 0), -1.6); st = { kolA: 1, isik: 1, calis: true, zipla: 0, sq: q < .08 ? -.2 : 0 } }
+    else if (t < 18.6) { Y.kok.position.set(-.3 - (t - 17.4) * 6.5, 1.75, -1.6); Y.kok.rotation.y = -Math.PI / 2; st = { dans: 1, calis: true, isik: 1, kolA: 1 } }
+    else { st = yuru(Y, -4.5, 1.2, 0, 1.0, t, 20.5, 22.6, { sersem: 1, isik: .6 }); if (t > 20.5 && t < 23) ss.ayar(Y.kok.position.clone().add(V(0, Y.boy * Y.taban, 0)), t, 1); if (t >= 22.6) { Y.kok.position.set(0, 0, 1.0); Y.kok.rotation.y = 0; st = { dans: 1, calis: true, isik: 1, kolA: .8, zipla: Math.abs(Math.sin(t * 3.5)) * .3 } } }
+    poz(Y, st, t);
+    dumanPuf(dm, t, 4.55, V(.5, .2, 1.9), .5, .8); konfeti(kf, t, 23.2, seed % 6);
+    const [p, h] = kamYol(anlar, t); kamera(p, h, sars + (Math.abs(t - 4.02) < .12 ? .05 : 0), t);
+  } };
+};
+
+// 7) YARIŞ: melezler geri sayımla kameraya koşar; önde giden taşa takılıp uçar, minik sonuncu liderin kafasından sekip kazanır
+KALIP.yaris = ({ R, kadro, seed }) => {
+  const dur = 25; const bas = { ...tarifUret(R, 0), kol: true }; const S = karakter(bas); S.kok.position.set(2.6, 0, -4.5); S.kok.rotation.y = -.5; SC.add(S.kok);
+  const K = kadro.slice(0, 4).map((tf, i) => { const k = karakter({ ...tf, kol: false, olcek: i === 3 ? .6 : (tf.olcek || 1) }); SC.add(k.kok); return k });
+  const ky = kaya(SC); ky.position.set(-1.5, .25, -1.2); ky.scale.setScalar(1.3); bitisYap(SC, 2.6); const kupa = kupaYap(SC); const ss = sersemYap(SC); const kf = new Bulut(SC, 240, PD.kare()), pr = new Bulut(SC, 100, PD.yildiz(), true), tz = new Bulut(SC, 80, PD.duman());
+  const X = [-1.5, -.5, .5, 1.5], Z0 = -8, ZF = 2.6;
+  // z(t): 0 = hızlı ama taşa takılır, 1 = sabit, 2 = geç hızlanan, 3 = minik (sonda zıplar)
+  const zf = [t => t < 3.2 ? Z0 : t < 8.6 ? lerp(Z0, -1.35, ease.in(seg01(t, 3.2, 8.6)) * .4 + seg01(t, 3.2, 8.6) * .6) : t < 9.8 ? lerp(-1.35, 1.6, seg01(t, 8.6, 9.8)) : t < 12.6 ? 1.6 : lerp(1.6, 3.6, seg01(t, 12.6, 14.5)),
+    t => t < 3.2 ? Z0 : lerp(Z0, ZF + .6, seg01(t, 3.2, 13.4)), t => t < 3.2 ? Z0 : lerp(Z0, ZF + .3, ease.in(seg01(t, 3.2, 13.9))),
+    t => t < 3.2 ? Z0 : t < 11.6 ? lerp(Z0, ZF - 1.4, seg01(t, 3.2, 11.6) * .92) : t < 12.6 ? lerp(ZF - 1.4 * .08 - .1, ZF + .8, seg01(t, 11.6, 12.6)) : ZF + .8];
+  const ev = [{ k: 'muzik', t: 3.2, d: dur - 3.2, bpm: 138, seed, v: .32, tur: 'komik' }, { k: 'davul', t: .2, d: 2.6, v: .4 }];
+  for (let i = 0; i < 3; i++) ev.push({ k: 'zil', t: .8 + i * .8, d: .25, ses: 'bip', p: 1, v: .8, pan: 0, hiz: 1 }); ev.push({ k: 'zil', t: 3.2, d: .5, ses: 'bip', p: 1.5, v: .9, pan: 0, hiz: 1 }, { k: 'fanfar', t: 3.25, d: .7, v: .5 }, { k: 'adim', t: 3.3, d: 10, hiz: 9, v: .45 });
+  ev.push({ k: 'bonk', t: 8.6, v: .9 }, { k: 'ciglik', t: 8.7, v: .6 }, { k: 'whoosh', t: 8.8, v: .6 }, { k: 'gum', t: 9.8, v: .9 }, { k: 'boing', t: 11.7, v: .9 }, { k: 'zipla', t: 11.6, v: .7 }, { k: 'fanfar', t: 12.7, d: 2, v: .7 }, { k: 'alkis', t: 13, d: 4, v: .5 }, { k: 'sihir', t: 14, v: .6 }, { k: 'kahkaha', t: 16.5, v: .5 });
+  zilEv(ev, K[3].tf, 14.2, 4, .6, 1.6); zilEv(ev, K[1].tf, 17, 3, .4); zilEv(ev, K[2].tf, 17.5, 3, .4, .9);
+  return { dur, ev, guncelle(t) {
+    let sars = 0; ss.ayar(V(0, 0, 0), t, 0);
+    const bitti = t > 12.8;
+    poz(S, { calis: t < 3.2 || t > 12.8, isik: 1, kolA: t < 3.2 ? .3 : 1, hiz: t < 3.2 ? 1.25 : 2.5, dans: bitti ? .6 : 0 }, t);
+    S.lambalar.forEach(l => l.userData.renk(t >= 3.2 && t < 5 ? 0x2cff7a : LAMBA[bas.lamba] ?? LAMBA.kirmizi));
+    K.forEach((k, i) => { const z = zf[i](t); let st, y = 0; k.kok.rotation.y = 0; k.gov.rotation.z = 0;
+      const kos = t > 3.2 && !(i === 0 && t > 8.6 && t < 12.6) && !(bitti && i !== 0) && !(i === 3 && t > 11.6);
+      st = { amp: kos ? 1.3 : 0, faz: t * (i === 3 ? 18 : 13) + i, egil: kos ? .18 : 0, isik: .8, kolA: 0, calis: t < 3.2 ? false : undefined };
+      if (t < 3.2) st = { isik: .6, cokme: seg01(t, 2.4, 3.1) * .3, bak: Math.sin(t * 2 + i) * .2 };
+      if (i === 0 && t > 8.6 && t < 9.8) { const q = seg01(t, 8.6, 9.8); y = Math.sin(q * Math.PI) * 2.2; st = { egil: q * Math.PI * 2.2, kolA: 1, isik: 1 } }
+      if (i === 0 && t >= 9.8 && t < 12.6) { st = { sersem: 1, isik: .3, cokme: .3 }; ss.ayar(V(X[0], k.boy * k.taban * .8, 1.6), t, 1) }
+      if (i === 3 && t > 11.6 && t < 12.6) { const q = seg01(t, 11.6, 12.6); y = Math.sin(q * Math.PI) * 3.2; st = { kolA: 1, isik: 1, calis: true, egil: -q * Math.PI * 2 } }
+      const x = i === 3 && t > 11.6 && t < 12.6 ? lerp(X[3], X[1] * .3 + .3, Math.sin(seg01(t, 11.6, 12.6) * Math.PI)) : X[i];
+      if (bitti && i !== 0) st = { calis: true, isik: 1, dans: 1, zipla: i === 3 ? Math.abs(Math.sin(t * 4)) * .5 : Math.abs(Math.sin(t * 3 + i)) * .2, bak: i === 3 ? 0 : -.3 };
+      k.kok.position.set(x, y, z); poz(k, st, t) });
+    kupa.visible = t > 13.8; if (kupa.visible) { const q = ease.back(seg01(t, 13.8, 14.5)); const kp = K[3].kok.position; kupa.position.set(kp.x, K[3].boy * K[3].taban + .3 + (1 - q) * 2 + Math.abs(Math.sin(t * 4)) * .15, kp.z); kupa.rotation.y = t * 2; kupa.scale.setScalar(q * .9) }
+    if (t > 13.8 && t < 16) pirilti(pr, t, 13.8, 1.8, K[3].kok.position.clone().add(V(0, 1.6, 0)), 1.2); else pr.guncelle(() => null);
+    tz.guncelle(i => { if (t < 3.2 || t > 13) return null; const j = i % 4, u = ((t * 1.6 + i * .137) % 1); const kp = K[j].kok.position; return [kp.x + (hsh(i, 1) - .5) * .4, .1 + u * .5, kp.z - u * 1.2, .25 + u * .4, (1 - u) * .45, [.82, .72, .55]] });
+    konfeti(kf, t, 12.8, seed % 8);
+    if (Math.abs(t - 9.8) < .15) sars = .06;
+    // kamera: önde giden koşucuyu önden izler
+    const lider = Math.max(...K.map((k, i) => i === 0 && t > 9.8 ? -99 : k.kok.position.z));
+    let p, h; if (t < 3.2) { p = [0, 2.2 + (3.2 - t) * .25, Z0 + 8.6 - t * .3]; h = [0, 1.55, Z0] } else if (!bitti) { const lz = clamp(lider, Z0, ZF); p = [0, 2.1, Math.min(lz + 7.5, ZF + 6.8)]; h = [0, 1.35, lz - .5] } else { const k = ease.io(seg01(t, 12.8, 14)); p = kl([0, 2.1, ZF + 6.8], [.6, 2.3, ZF + 9.2], k); h = kl([0, 1.35, ZF - .5], [.6, 1.5, ZF + .3], k) }
+    kamera(p, h, sars, t);
+  } };
+};
+
+// 8) AÇ GEÇİT: gökten meyve düşer, geçit yutar ve o meyvenin kafasına dönüşür (4 kez); dev karpuz yassılaştırır, gökkuşağı dev olarak çıkar
+KALIP.meyve = ({ R, kadro, seed }) => {
+  const dur = 26, T = 4.5, MEY = ['karpuz', 'ananas', 'balkabagi', 'portakal'].sort(() => R() - .5);
+  const tf0 = { ...kadro[0], kol: kadro[0].govde === 'orumcek' ? false : true }; const V0 = [karakter(tf0), ...MEY.map(m => karakter({ ...tf0, bas: m }))]; const DEV = karakter({ ...tf0, bas: 'led', olcek: 1.45 });
+  [...V0, DEV].forEach(k => { k.kok.position.set(0, 0, .4); SC.add(k.kok) });
+  const top = MEY.map(m => meyveTop(SC, m, .3)); const dev = meyveTop(SC, 'karpuz', 1.35); const dm = new Bulut(SC, 60, PD.duman()), pr = new Bulut(SC, 140, PD.yildiz(), true), kf = new Bulut(SC, 260, PD.kare());
+  const ev = [{ k: 'muzik', t: 0, d: dur, bpm: 120, seed, v: .3, tur: 'komik' }, { k: 'adim', t: .2, d: 1.4, hiz: 5, v: .4 }, { k: 'homur', t: 1.6, v: .7 }];
+  for (let i = 0; i < 4; i++) { const b = 2 + i * T; ev.push({ k: 'kayan', t: b, v: .5 }, { k: 'blup', t: b + 1.0, v: .8 }); for (let j = 0; j < 3; j++) ev.push({ k: 'pop', t: b + 1.15 + j * .16, v: .6 }); ev.push({ k: 'poof', t: b + 1.7, v: .9 }, { k: 'sihir', t: b + 1.75, v: .5 }); zilEv(ev, { ses: pick(ZILLER, R) }, b + 2.0, 1.8, .8); ev.push({ k: 'boing', t: b + 2.3, v: .6 }) }
+  ev.push({ k: 'kayan', t: 20, v: .7 }, { k: 'ciglik', t: 20.5, v: .6 }, { k: 'gum', t: 21, v: 1 }, { k: 'sicrama', t: 21.05, v: .6 }, { k: 'pop', t: 22, v: 1 }, { k: 'fanfar', t: 22.05, d: 2, v: .7 }, { k: 'alkis', t: 22.5, d: 3, v: .5 }, { k: 'kahkaha', t: 23.2, v: .5 }); zilEv(ev, { ses: 'muzikkutusu' }, 22.3, 3.5, .5);
+  const anlar = [[0, [0, 2, 9], [0, 1.4, 0]], [2, [0, 2.6, 7.5], [0, 2.3, .4]], [4.5, [0, 1.9, 7], [0, 1.6, .4]], [19.8, [0, 1.9, 7], [0, 1.6, .4]], [20.6, [0, 3.2, 10], [0, 2.4, .4]], [21.8, [0, 1.6, 8], [0, 1.1, .4]], [23, [0, 2.6, 10.5], [0, 2.1, .4]], [dur, [0, 2.5, 9.8], [0, 2.1, .4]]];
+  return { dur, ev, guncelle(t) {
+    const r = t < 2 ? -1 : Math.min(3, Math.floor((t - 2) / T)), u = t - 2 - Math.max(0, r) * T; let sars = 0;
+    let aktif = t < 2 ? 0 : (u >= 1.75 ? r + 1 : r); if (t >= 20) aktif = 4; if (t >= 22) aktif = -1;
+    const ezil = t >= 21 && t < 22;
+    V0.forEach((k, i) => { k.kok.visible = i === aktif; if (!k.kok.visible) return; let st;
+      if (t < 1.6) st = yuru(k, -3, .4, 0, .4, t, 0, 1.5, { isik: .6 });
+      else if (t < 2) { k.kok.position.set(0, 0, .4); k.kok.rotation.y = 0; st = { isik: .5, egil: .2, sq: Math.sin(t * 30) * .03 } }
+      else { k.kok.position.set(0, 0, .4); k.kok.rotation.y = 0; const bak = u < 1.0 && r >= 0 ? -.5 : 0;
+        st = { isik: 1, calis: u > 2 && u < 3.8, basEgim: 0, egil: bak * .4, kolA: u < 1 ? .9 : (u > 2 ? .7 + .3 * Math.sin(u * 6) : .3), sq: u > 1.0 && u < 1.6 ? Math.abs(Math.sin(u * 18)) * .12 : 0, zipla: u > 2.2 && u < 2.9 ? Math.sin(seg01(u, 2.2, 2.9) * Math.PI) * .9 : 0, dans: u > 3 ? 1 : 0 } }
+      if (t >= 20) { st = { isik: 1, egil: -.3, kolA: 1, calis: true, hiz: 4, sq: ezil ? .82 : 0 }; if (ezil) st.isik = .2 }
+      poz(k, st, t) });
+    DEV.kok.visible = aktif === -1; if (DEV.kok.visible) { const q = ease.el(seg01(t, 22, 22.9)); poz(DEV, { calis: true, isik: 1, dans: t > 23 ? 1 : 0, kolA: .9, olcek: .2 + .8 * q, zipla: Math.abs(Math.sin(t * 3)) * .3 * seg01(t, 23, 23.5) }, t); DEV.lambalar.forEach((l, i) => l.userData.renk([0xff2a1f, 0xffb000, 0x2cff7a, 0x2aa8ff, 0xb45cff, 0xff4fb8][(i + Math.floor(t * 5)) % 6])) }
+    const kb = V0[Math.max(0, aktif)] || V0[0]; const tepe = kb.boy * kb.taban;
+    top.forEach((m, i) => { const b = 2 + i * T, q = t - b; m.visible = q > 0 && q < 1.6; if (!m.visible) return; const y = q < 1 ? lerp(8, tepe - .1, ease.in(q)) : tepe - .1; m.position.set(0, y, .55); m.rotation.set(q * 3, q * 5, 0); const s = q < 1 ? 1 : 1 - seg01(q, 1.05, 1.6); m.scale.setScalar(Math.max(.01, s)) });
+    dev.visible = t > 19.8 && t < 22; if (dev.visible) { const q = seg01(t, 20, 21); dev.position.set(0, t < 21 ? lerp(12, 1.3 * .95 * .3 + .45, ease.in(q)) : .45 + (1 - seg01(t, 21, 21.2)) * .2, .4); dev.scale.set(1.05, t >= 21 ? .95 * (1 - seg01(t, 21.85, 22) * .9) : .95, 1) }
+    if (r >= 0 && t < 20 && u > 1.6 && u < 3) { dumanPuf(dm, t, 2 + r * T + 1.7, V(0, tepe * .8, .6), .9, 1.1); pirilti(pr, t, 2 + r * T + 1.75, 1.2, V(0, tepe * .85, .5), 1) } else if (t > 21.9 && t < 24) { dumanPuf(dm, t, 22, V(0, 1.5, .6), 1.6, 1.4); pirilti(pr, t, 22, 2, V(0, 2.5, .5), 2) } else { dm.guncelle(() => null); pr.guncelle(() => null) }
+    konfeti(kf, t, 22, seed % 9);
+    if (Math.abs(t - 21) < .2) sars = .1 * (1 - Math.abs(t - 21) / .2); if (r >= 0 && Math.abs(u - 1.0) < .1) sars = .03;
+    const [p, h] = kamYol(anlar, t); kamera(p, h, sars, t);
+  } };
+};
+
 // ---------------------------------------------------------------- dış arayüz
 export const KALIPLAR = Object.keys(KALIP);
 async function kur(p, { W, H }) {
   motor(W, H); const tex = p.arkaplan ? await arkaYukle(p.arkaplan) : null; sahneKur(tex, p.ufuk ?? .55);
   const R = RNG((p.seed || 1) * 7919 + 13); const kalip = KALIP[p.kalip] ? p.kalip : pick(KALIPLAR, R);
-  const sev = { donusum: [0, 1, 2], kapi: [1, 1, 2, 2], duello: [0, 1, 2, 2], sorun: [0, 1], kaos: [0, 1, 1, 2] }[kalip];
+  const sev = { donusum: [0, 1, 2], kapi: [1, 1, 2, 2], duello: [0, 1, 2, 2], sorun: [0, 1], kaos: [0, 1, 1, 2], tren: [0, 0, 2], yaris: [1, 1, 2, 0], meyve: [0] }[kalip];
   // plan kısmi tarif verebilir (govde/bas/capraz/lamba); kalanı tohumdan
   const kadro = (p.kadro && p.kadro.length ? p.kadro : []).slice(0, sev.length).map((k, i) => { const t = { ...tarifUret(R, sev[i]), ...k }; if (t.govde === 'kaktus') t.serit = 'kaktus'; else if (t.serit === 'kaktus') t.serit = 'sari'; if (t.govde === 'orumcek') t.kol = false; return t });
   while (kadro.length < sev.length) kadro.push(tarifUret(R, sev[kadro.length]));
