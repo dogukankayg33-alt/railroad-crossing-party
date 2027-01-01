@@ -520,5 +520,44 @@
       "uL8UwhlfddY",
       "6UB6i--MTT8"
     ]
+  },
+  {
+    "tarih": "2027-01-02",
+    "title": "little crossing's big world adventure 🌍🚦",
+    "baslik_jp": "踏切カンカンの大冒険",
+    "premise": "classic crossing hero travels: train surprise → desert magic → door reveal → empty battery in snow → stadium race → space laser duel → hungry farm finale",
+    "turler": [
+      "uc-uzun"
+    ],
+    "hikayeler": [
+      "little crossing's big world adventure 🌍🚦"
+    ],
+    "kaynak": "elle",
+    "format": "uc3d",
+    "uclar": [],
+    "bolumler": [
+      {
+        "baslik": "little crossing's big world adventure 🌍🚦",
+        "fikir": "classic crossing hero travels: train surprise → desert magic → door reveal → empty battery in snow → stadium race → space laser duel → hungry farm finale",
+        "kahraman": "direk/lamba2",
+        "kalipler": [
+          "tren",
+          "donusum",
+          "kapi",
+          "sorun",
+          "yaris",
+          "duello",
+          "meyve"
+        ]
+      }
+    ],
+    "dakika": 3.2,
+    "paket": "2027-01-02-uzun-deneme",
+    "youtube": "--ehDPKj8gE",
+    "gizlilik": "public",
+    "hikayeVideolari": [
+      "--ehDPKj8gE"
+    ],
+    "shortlar": []
   }
 ]

@@ -222,11 +222,11 @@ function sersemYap(sc) { const g = new THREE.Group(); const sh = new THREE.Shape
   return { g, ayar(p, t, a) { g.visible = a > 0; g.position.copy(p); g.children.forEach((y, i) => { const an = t * 5 + i * Math.PI / 2; y.position.set(Math.cos(an) * .4, Math.sin(t * 3 + i) * .05, Math.sin(an) * .25); y.rotation.z = t * 4; y.scale.setScalar(a) }) } } }
 
 // ---------------------------------------------------------------- sahne, kamera, arka plan
-let REN = null, COMP = null, BLOOM = null, W3 = 0, H3 = 0, SC = null, CAM = null, AKTIF = null, ARKA = null;
+let REN = null, COMP = null, BLOOM = null, RP = null, SAHNELER = [], W3 = 0, H3 = 0, SC = null, CAM = null, AKTIF = null, ARKA = null;
 function motor(W, H) {
   if (REN && W3 === W && H3 === H) return; W3 = W; H3 = H;
   REN = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); REN.setPixelRatio(1); REN.setSize(W, H, false);
-  REN.shadowMap.enabled = true; REN.shadowMap.type = THREE.PCFSoftShadowMap; REN.toneMapping = THREE.ACESFilmicToneMapping; REN.toneMappingExposure = 1.12; REN.outputColorSpace = THREE.SRGBColorSpace;
+  REN.shadowMap.enabled = true; REN.shadowMap.type = THREE.PCFSoftShadowMap; REN.toneMapping = THREE.ACESFilmicToneMapping; REN.toneMappingExposure = 1.12; REN.outputColorSpace = THREE.SRGBColorSpace; COMP = null;
   CAM = new THREE.PerspectiveCamera(36, W / H, .1, 200);
 }
 async function arkaYukle(ad) { const im = new Image(); for (const u of ['arkaplan/' + ad + '.jpg', 'arkaplan/' + ad + '.png']) { try { im.src = u; await im.decode(); break } catch (e) { } } if (!im.naturalWidth) return null;
@@ -244,8 +244,10 @@ function sahneKur(tex, ufuk = .55) {
     // düzlemin altından taşan bakışlar için fotoğrafın alt şeridinin ortalama rengi
     const c = document.createElement('canvas'); c.width = 16; c.height = 4; const g = c.getContext('2d'); g.drawImage(tex.image, 0, tex.image.height * .94, tex.image.width, tex.image.height * .06, 0, 0, 16, 4); const d = g.getImageData(0, 0, 16, 4).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2] } const n = d.length / 4; SC.background = new THREE.Color().setRGB(r / n / 255, gg / n / 255, b / n / 255, THREE.SRGBColorSpace) }
   else SC.background = new THREE.Color(0x9fd3ff);
-  COMP = new EffectComposer(REN, new THREE.WebGLRenderTarget(W3, H3, { type: THREE.HalfFloatType, samples: 4 })); COMP.setSize(W3, H3);
-  COMP.addPass(new RenderPass(SC, CAM)); BLOOM = new UnrealBloomPass(new THREE.Vector2(W3, H3), .42, .35, 2.6); COMP.addPass(BLOOM); COMP.addPass(new OutputPass());
+  // tek kompozitör; çok sahneli bölümlerde yalnızca RenderPass'in sahnesi değişir (GPU belleği)
+  if (!COMP) { COMP = new EffectComposer(REN, new THREE.WebGLRenderTarget(W3, H3, { type: THREE.HalfFloatType, samples: 4 })); COMP.setSize(W3, H3);
+    RP = new RenderPass(SC, CAM); COMP.addPass(RP); BLOOM = new UnrealBloomPass(new THREE.Vector2(W3, H3), .42, .35, 2.6); COMP.addPass(BLOOM); COMP.addPass(new OutputPass()) }
+  else RP.scene = SC;
 }
 const TABAN_KAM = { p: [0, 1.6, 9.5], h: [0, 1.25, 0] };
 function kamera(p, h, sars = 0, t = 0, fov) { CAM.position.set(p[0] + Math.sin(t * 71) * sars, p[1] + Math.cos(t * 63) * sars, p[2]); CAM.lookAt(h[0], h[1], h[2]); if (fov && Math.abs(CAM.fov - fov) > .01) { CAM.fov = fov; CAM.updateProjectionMatrix() } }
@@ -589,7 +591,14 @@ KALIP.meyve = ({ R, kadro, seed }) => {
 // ---------------------------------------------------------------- dış arayüz
 export const KALIPLAR = Object.keys(KALIP);
 async function kur(p, { W, H }) {
-  motor(W, H); const tex = p.arkaplan ? await arkaYukle(p.arkaplan) : null; sahneKur(tex, p.ufuk ?? .55);
+  motor(W, H); SAHNELER = []; return tekKur(p) }
+// çok sahneli uzun bölüm: her sahne ayrı THREE.Scene, aynı kamera ve kompozitör
+async function bolumKur(liste, { W, H }) {
+  motor(W, H); SAHNELER = []; const sonuc = [];
+  for (const p of liste) { const s = await tekKur(p); SAHNELER.push({ SC, A: AKTIF }); sonuc.push(s) }
+  return sonuc }
+async function tekKur(p) {
+  const tex = p.arkaplan ? await arkaYukle(p.arkaplan) : null; sahneKur(tex, p.ufuk ?? .55); CAM.fov = 36; CAM.updateProjectionMatrix();
   const R = RNG((p.seed || 1) * 7919 + 13); const kalip = KALIP[p.kalip] ? p.kalip : pick(KALIPLAR, R);
   const sev = { donusum: [0, 1, 2], kapi: [1, 1, 2, 2], duello: [0, 1, 2, 2], sorun: [0, 1], kaos: [0, 1, 1, 2], tren: [0, 0, 2], yaris: [1, 1, 2, 0], meyve: [0] }[kalip];
   // plan kısmi tarif verebilir (govde/bas/capraz/lamba); kalanı tohumdan
@@ -599,6 +608,6 @@ async function kur(p, { W, H }) {
   kamera(TABAN_KAM.p, TABAN_KAM.h); AKTIF.guncelle(0);
   return { dur: AKTIF.dur, ev: AKTIF.ev, kalip, kadro };
 }
-function ciz(t) { if (!AKTIF) return REN.domElement; AKTIF.guncelle(clamp(t, 0, AKTIF.dur - 1e-3)); const oz = BLOOM.strength; COMP.render(); return REN.domElement }
-window.U3 = { kur, ciz, tarifUret, KALIPLAR };
+function ciz(t, i) { if (i != null && SAHNELER[i]) { const s = SAHNELER[i]; if (SC !== s.SC) { SC = s.SC; RP.scene = SC; AKTIF = s.A; CAM.fov = 36; CAM.updateProjectionMatrix() } } if (!AKTIF) return REN.domElement; AKTIF.guncelle(clamp(t, 0, AKTIF.dur - 1e-3)); const oz = BLOOM.strength; COMP.render(); return REN.domElement }
+window.U3 = { kur, bolumKur, ciz, tarifUret, KALIPLAR };
 window.U3_HAZIR = true;

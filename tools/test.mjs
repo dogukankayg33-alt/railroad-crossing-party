@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { KARAKTER_IDLERI, ARKAPLAN_IDLERI, TIP_IDLERI, uyumluArkaplan } from '../src/katalog.mjs';
 import { yedekKurgu, kurguOnar, MEKAN_IDLERI, HIKAYE_IDLERI } from '../src/kurgu.mjs';
 import { uzunMeta, shortMeta } from '../src/bolum.mjs';
-import { ucOnar, ucYedek, ucMeta, KALIPLAR as UC_KALIP, ARKAPLANLAR as UC_ARKA } from '../src/uc-plan.mjs';
+import { ucOnar, ucYedek, ucMeta, ucUzunMeta, SAHNE_SAYISI, KALIPLAR as UC_KALIP, ARKAPLANLAR as UC_ARKA } from '../src/uc-plan.mjs';
 const sahneler = fs.readFileSync(new URL('../render/sahneler.js', import.meta.url), 'utf8');
 
 const motor = fs.readFileSync(new URL('../render/kolaj.html', import.meta.url), 'utf8') + fs.readFileSync(new URL('../render/renkliler.js', import.meta.url), 'utf8');
@@ -45,6 +45,7 @@ const uc3d = fs.readFileSync(new URL('../render/uc3d.js', import.meta.url), 'utf
 for (const k of Object.keys(UC_KALIP)) kontrol(uc3d.includes('KALIP.' + k + ' ='), `3D kalıp "${k}" motorda yok`);
 for (const a of UC_ARKA) kontrol(fs.existsSync(new URL(`../render/arkaplan/${a}.jpg`, import.meta.url)), `3D arka plan dosyası yok: ${a}.jpg`);
 for (const t of [1, 2, 3]) { const p = ucOnar(ucYedek(t, 4), { adet: 4, tarih: '2027-01-0' + t }); kontrol(p.shortlar.length === 4 && new Set(p.shortlar.map(s => s.kalip)).size === 4 && new Set(p.shortlar.map(s => s.arkaplan)).size === 4 && p.shortlar.every(s => s.seed > 0 && ucMeta(s).baslik.length <= 100), `3D yedek plan ${t}`) }
+for (const t of [1, 2]) { const p = ucOnar(ucYedek(t, 2, [], 2), { adet: 2, bolum: 2, tarih: '2027-01-0' + t }); kontrol(p.bolumler.length === 2 && p.bolumler.every(b => b.sahneler.length === SAHNE_SAYISI && new Set(b.sahneler.map(x => x.kalip)).size === SAHNE_SAYISI && new Set(b.sahneler.map(x => x.arkaplan)).size === SAHNE_SAYISI && b.sahneler.every(x => x.kadro[0] === b.kahraman && x.kadro.length <= UC_KALIP[x.kalip].kadro) && ucUzunMeta(b).baslik.length <= 100) && p.bolumler[0].kahraman.govde + p.bolumler[0].kahraman.bas !== p.bolumler[1].kahraman.govde + p.bolumler[1].kahraman.bas, `3D uzun bölüm planı ${t}`) }
 { const p = ucOnar({ shortlar: [{ kalip: 'yok', arkaplan: 'yok', kadro: [{ govde: 'x', bas: 'karpuz' }] }, { kalip: 'kaos' }, { kalip: 'kaos' }] }, { adet: 3 }); kontrol(p.shortlar.every(s => UC_KALIP[s.kalip] && UC_ARKA.includes(s.arkaplan)) && p.shortlar[0].kadro[0].bas === 'karpuz' && p.shortlar[1].kalip !== p.shortlar[2].kalip, '3D ucOnar bozuk girdiyi düzeltemedi') }
 console.log(hata ? `${hata} hata` : 'Tüm testler geçti ✓');
 process.exit(hata ? 1 : 0);

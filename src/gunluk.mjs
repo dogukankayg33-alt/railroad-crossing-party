@@ -13,7 +13,7 @@ import { uzunMeta, shortMeta, hikayeMeta, derlemeMeta, bolumIsaretleri } from '.
 import { videoyaDok } from './render.mjs';
 import { youtubeYukle, youtubeHazir, kapakYukle, listelereEkle } from './youtube.mjs';
 import { telegram } from './telegram.mjs';
-import { ucPlanClaude, ucOnar, ucYedek, ucMeta } from './uc-plan.mjs';
+import { ucPlanClaude, ucOnar, ucYedek, ucMeta, ucUzunMeta } from './uc-plan.mjs';
 
 const kok = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -40,7 +40,8 @@ const hikayeVideoSayisi = bayrak('--hikaye-yok') ? 0 : +(process.env.HIKAYE_VIDE
 
 // 2027-01-01: referans @fumikirizone incelemesi → varsayılan günlük set 3D dikey Shorts (20–35 sn). Eski 2D hikâye seti: --klasik / KLASIK=1.
 const ucMod = !bayrak('--klasik') && !bayrak('--derleme') && process.env.KLASIK !== '1';
-const ucSayisi = Math.max(1, +(deger('--adet') || process.env.UC_SAYISI || 4));
+const ucSayisi = Math.max(0, +(deger('--adet') ?? process.env.UC_SAYISI ?? 2));
+const ucBolumSayisi = Math.max(0, +(deger('--uzun-adet') ?? process.env.UC_UZUN ?? 2)); // 2027-01-02: günde 2 Short + 2 uzun (~3 dk) bölüm
 
 const gecmisYolu = path.join(kok, 'data', 'gecmis.json');
 const gecmis = fs.existsSync(gecmisYolu) ? JSON.parse(fs.readFileSync(gecmisYolu, 'utf8')) : [];
@@ -101,15 +102,17 @@ async function ucHazirla() {
   console.log('[asama] plan');
   let ham, kaynak;
   if (deger('--bolum')) { ham = JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')); kaynak = 'dosya' }
-  else if (bayrak('--yedek-hikaye')) { ham = ucYedek(Date.now() % 1e9, ucSayisi, gecmis); kaynak = 'yedek' }
-  else try { console.log('Claude günün 3D Shorts planını yazıyor…'); ham = await ucPlanClaude(gecmis, ucSayisi, mevsimNotu(bugun)); kaynak = 'claude' }
-  catch (e) { const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message; console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden); await telegram(`⚠️ Railroad Crossing Party: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`); ham = ucYedek(Date.now() % 1e9, ucSayisi, gecmis); kaynak = 'yedek' }
-  const plan = ucOnar(ham, { adet: ucSayisi, tarih: bugun, gecmis });
-  console.log(`Plan (${kaynak}): ` + plan.shortlar.map(s => `[${s.kalip}] ${s.baslik_en}`).join(' | '));
+  else if (bayrak('--yedek-hikaye')) { ham = ucYedek(Date.now() % 1e9, ucSayisi, gecmis, ucBolumSayisi); kaynak = 'yedek' }
+  else try { console.log('Claude günün 3D planını yazıyor…'); ham = await ucPlanClaude(gecmis, ucSayisi, mevsimNotu(bugun), ucBolumSayisi); kaynak = 'claude' }
+  catch (e) { const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message; console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden); await telegram(`⚠️ Railroad Crossing Party: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`); ham = ucYedek(Date.now() % 1e9, ucSayisi, gecmis, ucBolumSayisi); kaynak = 'yedek' }
+  const plan = ucOnar(ham, { adet: ucSayisi, bolum: ucBolumSayisi, tarih: bugun, gecmis });
+  console.log(`Plan (${kaynak}): ` + [...plan.bolumler.map(b => `[uzun] ${b.baslik_en}: ${b.sahneler.map(x => x.kalip).join('→')}`), ...plan.shortlar.map(s => `[${s.kalip}] ${s.baslik_en}`)].join(' | '));
   const ad = `${bugun}-${Date.now().toString(36)}`;
   fs.writeFileSync(path.join(cikti, `${ad}.json`), JSON.stringify({ ham, plan }, null, 2));
-  const isler = plan.shortlar.map((s, i) => ({ tur: 'short', ek: `uc${i + 1}`, ep: { uc: true, kisa: true, parcalar: [{ kalip: s.kalip, seed: s.seed, arkaplan: s.arkaplan, kadro: s.kadro }] }, meta: ucMeta(s, plan.etiketler), kapakli: false }));
-  return uret(ad, isler, { tarih: bugun, title: plan.shortlar[0].baslik_en, baslik_jp: plan.shortlar[0].baslik_jp, premise: plan.shortlar.map(s => s.fikir).join(' / '), turler: plan.shortlar.map(s => 'uc-' + s.kalip), hikayeler: plan.shortlar.map(s => s.baslik_en), kaynak, format: 'uc3d', uclar: plan.shortlar.map(s => ({ kalip: s.kalip, fikir: s.fikir, arkaplan: s.arkaplan })) });
+  const uzunlar = plan.bolumler.map((b, i) => ({ tur: 'hikaye', ek: `uzun${i + 1}`, ep: { uc: true, kisa: false, parcalar: b.sahneler.map(x => ({ kalip: x.kalip, seed: x.seed, arkaplan: x.arkaplan, kadro: x.kadro })) }, meta: ucUzunMeta(b, plan.etiketler), kapakli: true, adlar: b.sahneler.map(x => x.ad_en), isaretParca: [{ olay: 'kanca' }, ...b.sahneler.map(() => ({ olay: 'final' }))] }));
+  const isler = [...uzunlar, ...plan.shortlar.map((s, i) => ({ tur: 'short', ek: `uc${i + 1}`, ep: { uc: true, kisa: true, parcalar: [{ kalip: s.kalip, seed: s.seed, arkaplan: s.arkaplan, kadro: s.kadro }] }, meta: ucMeta(s, plan.etiketler), kapakli: false }))];
+  const ilk = plan.bolumler[0] || plan.shortlar[0];
+  return uret(ad, isler, { tarih: bugun, title: ilk.baslik_en, baslik_jp: ilk.baslik_jp, premise: plan.shortlar.map(s => s.fikir).join(' / '), turler: plan.shortlar.map(s => 'uc-' + s.kalip), hikayeler: [...plan.bolumler.map(b => b.baslik_en), ...plan.shortlar.map(s => s.baslik_en)], kaynak, format: 'uc3d', uclar: plan.shortlar.map(s => ({ kalip: s.kalip, fikir: s.fikir, arkaplan: s.arkaplan })), bolumler: plan.bolumler.map(b => ({ baslik: b.baslik_en, fikir: b.fikir, kahraman: b.kahraman.govde + '/' + b.kahraman.bas, kalipler: b.sahneler.map(x => x.kalip) })) });
 }
 
 async function hazirla() {
@@ -150,7 +153,7 @@ async function uret(ad, isler, kayit) {
     const dosya = `${ad}-${v.ek}.webm`, kapak = v.kapakli ? `${ad}-${v.ek}.jpg` : null;
     const u = await videoyaDok(v.ep, path.join(cikti, dosya), kapak ? { kapakYolu: path.join(cikti, kapak) } : {});
     console.log(`  hazır: ${dosya} (${(u.sure / 60).toFixed(1)} dk, ${(u.bayt / 1e6).toFixed(0)} MB)`);
-    const meta = v.adlar ? bolumIsaretleri(v.meta, v.ep.parcalar, u.parcalar.map(p => p.sure), v.adlar) : v.meta;
+    const meta = v.adlar ? bolumIsaretleri(v.meta, v.isaretParca || v.ep.parcalar, u.parcalar.map(p => p.sure), v.adlar) : v.meta;
     videolar.push({ tur: v.tur, hikaye: v.hikaye, dosya, kapak, sure: u.sure, bayt: u.bayt, meta, secili: true, listeler: [LISTELER[v.tur], ...(v.ses ? [LISTELER.ses] : [])].filter(Boolean) });
   }
   const paket = {
