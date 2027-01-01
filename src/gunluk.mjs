@@ -13,6 +13,7 @@ import { uzunMeta, shortMeta, hikayeMeta, derlemeMeta, bolumIsaretleri } from '.
 import { videoyaDok } from './render.mjs';
 import { youtubeYukle, youtubeHazir, kapakYukle, listelereEkle } from './youtube.mjs';
 import { telegram } from './telegram.mjs';
+import { ucPlanClaude, ucOnar, ucYedek, ucMeta } from './uc-plan.mjs';
 
 const kok = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -37,13 +38,17 @@ const hikayeSayisi = uzunVar ? Math.max(2, Math.round(uzunDakika * 60 / 150)) : 
 const shortSayisi = bayrak('--short-yok') ? 0 : +(process.env.SHORT_SAYISI || (uzunVar ? 1 : hikayeSayisi)); // uzun yokken her hikâyeye bir Short (keşif)
 const hikayeVideoSayisi = bayrak('--hikaye-yok') ? 0 : +(process.env.HIKAYE_VIDEO_SAYISI || (uzunVar ? 1 : hikayeSayisi)); // her biri 2-5 dk'lık ayrı hikâye videosu
 
+// 2027-01-01: referans @fumikirizone incelemesi → varsayılan günlük set 3D dikey Shorts (20–35 sn). Eski 2D hikâye seti: --klasik / KLASIK=1.
+const ucMod = !bayrak('--klasik') && !bayrak('--derleme') && process.env.KLASIK !== '1';
+const ucSayisi = Math.max(1, +(deger('--adet') || process.env.UC_SAYISI || 4));
+
 const gecmisYolu = path.join(kok, 'data', 'gecmis.json');
 const gecmis = fs.existsSync(gecmisYolu) ? JSON.parse(fs.readFileSync(gecmisYolu, 'utf8')) : [];
 const bugun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date()); // YYYY-AA-GG
 const cikti = path.join(kok, 'cikti');
 fs.mkdirSync(cikti, { recursive: true });
 
-const ilham = gununIlhami(gecmis, bugun, hikayeSayisi);
+const ilham = ucMod ? { etiket: [], ilhamlar: [] } : gununIlhami(gecmis, bugun, hikayeSayisi);
 async function planAl() {
   console.log('Günün fikirleri: ' + ilham.etiket.join(' | '));
   if (deger('--bolum')) return { ham: JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')), kaynak: 'dosya' };
@@ -92,8 +97,24 @@ function derlemeKur(hedefDk) {
   return { adlar: sec.map(h => h.ad), turler: sec.map(h => h.tur).filter(Boolean), ep: { kisa: false, parcalar: sec.flatMap(h => h.parcalar.map(p => ({ ...p }))) }, dakika: sn / 60, vurgu: sec[0].ad };
 }
 
+async function ucHazirla() {
+  console.log('[asama] plan');
+  let ham, kaynak;
+  if (deger('--bolum')) { ham = JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')); kaynak = 'dosya' }
+  else if (bayrak('--yedek-hikaye')) { ham = ucYedek(Date.now() % 1e9, ucSayisi); kaynak = 'yedek' }
+  else try { console.log('Claude günün 3D Shorts planını yazıyor…'); ham = await ucPlanClaude(gecmis, ucSayisi, mevsimNotu(bugun)); kaynak = 'claude' }
+  catch (e) { const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message; console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden); await telegram(`⚠️ Railroad Crossing Party: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`); ham = ucYedek(Date.now() % 1e9, ucSayisi); kaynak = 'yedek' }
+  const plan = ucOnar(ham, { adet: ucSayisi, tarih: bugun });
+  console.log(`Plan (${kaynak}): ` + plan.shortlar.map(s => `[${s.kalip}] ${s.baslik_en}`).join(' | '));
+  const ad = `${bugun}-${Date.now().toString(36)}`;
+  fs.writeFileSync(path.join(cikti, `${ad}.json`), JSON.stringify({ ham, plan }, null, 2));
+  const isler = plan.shortlar.map((s, i) => ({ tur: 'short', ek: `uc${i + 1}`, ep: { uc: true, kisa: true, parcalar: [{ kalip: s.kalip, seed: s.seed, arkaplan: s.arkaplan, kadro: s.kadro }] }, meta: ucMeta(s, plan.etiketler), kapakli: false }));
+  return uret(ad, isler, { tarih: bugun, title: plan.shortlar[0].baslik_en, baslik_jp: plan.shortlar[0].baslik_jp, premise: plan.shortlar.map(s => s.fikir).join(' / '), turler: plan.shortlar.map(s => 'uc-' + s.kalip), hikayeler: plan.shortlar.map(s => s.baslik_en), kaynak, format: 'uc3d', uclar: plan.shortlar.map(s => ({ kalip: s.kalip, fikir: s.fikir, arkaplan: s.arkaplan })) });
+}
+
 async function hazirla() {
   if (bayrak('--derleme')) return derlemeHazirla(+(deger('--derleme')) || 30);
+  if (ucMod) return ucHazirla();
   console.log('[asama] plan');
   const { ham, kaynak } = await planAl();
   let ep;

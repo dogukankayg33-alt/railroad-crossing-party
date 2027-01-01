@@ -467,5 +467,58 @@
       "mYGbpjIvdgc",
       "iz7nwcF08Os"
     ]
+  },
+  {
+    "tarih": "2027-01-01",
+    "title": "new year crossings come alive 🌅🚦",
+    "baslik_jp": "お正月！ふみきり誕生",
+    "premise": "At first sunrise by Mt. Fuji, golden light swirls form three crossings: an orange-headed pole, a LED robot dog, then a big pumpkin-headed spider; all dance for the New Year. / A classic Japanese crossing duels in an ice cave against a skull cactus, a TV robot dog and a giant watermelon spider boss. / At a ski slope, the cold drains a classic crossing's battery; a TV-headed robot dog skis in with a giant battery, overcharges it, and it pops tiny. / On snowy tracks a classic crossing, a pineapple cactus, a LED robot dog and a skull spider trip on a rock and stack into a wobbly tower that a tiny crossing topples.",
+    "turler": [
+      "uc-donusum",
+      "uc-duello",
+      "uc-sorun",
+      "uc-kaos"
+    ],
+    "hikayeler": [
+      "new year crossings come alive 🌅🚦",
+      "ice cave alarm duel 🧊🚦",
+      "frozen crossing needs a battery 🔋❄️",
+      "crossing tower falls in the snow ❄️🚦"
+    ],
+    "kaynak": "claude",
+    "format": "uc3d",
+    "uclar": [
+      {
+        "kalip": "donusum",
+        "fikir": "At first sunrise by Mt. Fuji, golden light swirls form three crossings: an orange-headed pole, a LED robot dog, then a big pumpkin-headed spider; all dance for the New Year.",
+        "arkaplan": "mekan-fuji"
+      },
+      {
+        "kalip": "duello",
+        "fikir": "A classic Japanese crossing duels in an ice cave against a skull cactus, a TV robot dog and a giant watermelon spider boss.",
+        "arkaplan": "mekan-buz-magara"
+      },
+      {
+        "kalip": "sorun",
+        "fikir": "At a ski slope, the cold drains a classic crossing's battery; a TV-headed robot dog skis in with a giant battery, overcharges it, and it pops tiny.",
+        "arkaplan": "mekan-kayak"
+      },
+      {
+        "kalip": "kaos",
+        "fikir": "On snowy tracks a classic crossing, a pineapple cactus, a LED robot dog and a skull spider trip on a rock and stack into a wobbly tower that a tiny crossing topples.",
+        "arkaplan": "ray-kar"
+      }
+    ],
+    "dakika": 0.4,
+    "paket": "2027-01-01-mydf49x6",
+    "youtube": "bAQAMyziS6k",
+    "gizlilik": "public",
+    "hikayeVideolari": [],
+    "shortlar": [
+      "bAQAMyziS6k",
+      "2zzRtRYz8YI",
+      "uL8UwhlfddY",
+      "6UB6i--MTT8"
+    ]
   }
 ]

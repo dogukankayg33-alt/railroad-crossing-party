@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { KARAKTER_IDLERI, ARKAPLAN_IDLERI, TIP_IDLERI, uyumluArkaplan } from '../src/katalog.mjs';
 import { yedekKurgu, kurguOnar, MEKAN_IDLERI, HIKAYE_IDLERI } from '../src/kurgu.mjs';
 import { uzunMeta, shortMeta } from '../src/bolum.mjs';
+import { ucOnar, ucYedek, ucMeta, KALIPLAR as UC_KALIP, ARKAPLANLAR as UC_ARKA } from '../src/uc-plan.mjs';
 const sahneler = fs.readFileSync(new URL('../render/sahneler.js', import.meta.url), 'utf8');
 
 const motor = fs.readFileSync(new URL('../render/kolaj.html', import.meta.url), 'utf8') + fs.readFileSync(new URL('../render/renkliler.js', import.meta.url), 'utf8');
@@ -39,5 +40,11 @@ for (let s = 1; s <= 150; s++) {
 }
 const bozuk = kurguOnar({ hikayeler: [{ tur: 'yok', sahneler: [{ olay: 'katil', arkaplan: 'yok', kadro: ['x'] }, { olay: 'kovala', arkaplan: 'mekan-ay' }, {}, { olay: 'hediye', yeni: 'kanka', kadro: ['kanka'] }] }] }, { hikayeSayisi: 2 });
 kontrol(bozuk.uzun.parcalar.at(-1).olay === 'final' && bozuk.uzun.parcalar.every(p => MEKAN_IDLERI.includes(p.arkaplan) && p.kadro.length >= 1) && bozuk.uzun.parcalar[1].arkaplan.startsWith('ray-') && bozuk.uzun.parcalar[0].olay === 'yuru', 'kurguOnar bozuk girdiyi düzeltemedi');
+// 3D Shorts: kalıplar motorda, arka planlar diskte, onarım/yedek plan geçerli
+const uc3d = fs.readFileSync(new URL('../render/uc3d.js', import.meta.url), 'utf8');
+for (const k of Object.keys(UC_KALIP)) kontrol(uc3d.includes('KALIP.' + k + ' ='), `3D kalıp "${k}" motorda yok`);
+for (const a of UC_ARKA) kontrol(fs.existsSync(new URL(`../render/arkaplan/${a}.jpg`, import.meta.url)), `3D arka plan dosyası yok: ${a}.jpg`);
+for (const t of [1, 2, 3]) { const p = ucOnar(ucYedek(t, 4), { adet: 4, tarih: '2027-01-0' + t }); kontrol(p.shortlar.length === 4 && new Set(p.shortlar.map(s => s.kalip)).size === 4 && new Set(p.shortlar.map(s => s.arkaplan)).size === 4 && p.shortlar.every(s => s.seed > 0 && ucMeta(s).baslik.length <= 100), `3D yedek plan ${t}`) }
+{ const p = ucOnar({ shortlar: [{ kalip: 'yok', arkaplan: 'yok', kadro: [{ govde: 'x', bas: 'karpuz' }] }, { kalip: 'kaos' }, { kalip: 'kaos' }] }, { adet: 3 }); kontrol(p.shortlar.every(s => UC_KALIP[s.kalip] && UC_ARKA.includes(s.arkaplan)) && p.shortlar[0].kadro[0].bas === 'karpuz' && p.shortlar[1].kalip !== p.shortlar[2].kalip, '3D ucOnar bozuk girdiyi düzeltemedi') }
 console.log(hata ? `${hata} hata` : 'Tüm testler geçti ✓');
 process.exit(hata ? 1 : 0);

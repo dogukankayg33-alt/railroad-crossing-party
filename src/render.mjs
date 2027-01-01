@@ -30,7 +30,8 @@ export async function videoyaDok(ep, cikisYolu, { kapakYolu } = {}) {
     executablePath: chromeBul(),
     headless: true,
     protocolTimeout: 4 * 60 * 60 * 1000,
-    args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox', '--disable-dev-shm-usage']
+    // 3D sahne WebGL ister: Windows'ta gerçek GPU (ANGLE/D3D11) kendiliğinden; GPU'suz Linux (GitHub) için SwiftShader
+    args: ['--autoplay-policy=no-user-gesture-required', '--no-sandbox', '--disable-dev-shm-usage', ...(process.platform === 'win32' ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])]
   });
   const fd = fs.openSync(cikisYolu, 'w');
   let bayt = 0;
@@ -50,7 +51,7 @@ export async function videoyaDok(ep, cikisYolu, { kapakYolu } = {}) {
       bayt = Math.max(bayt, pos + b.length);
     });
     await sayfa.goto(`http://127.0.0.1:${srv.port}/render/kolaj.html?toplu`);
-    await sayfa.waitForFunction('window.HAZIR === true', { timeout: 30000 });
+    await sayfa.waitForFunction('window.HAZIR === true && window.U3_HAZIR === true', { timeout: 60000 });
     if (hatalar.length) throw new Error('Sahne yüklenemedi: ' + hatalar.join(' | '));
     const bilgi = await sayfa.evaluate(e => window.bolumYukle(e), ep);
     console.log(`  sahne: ${(bilgi.toplam / 60).toFixed(1)} dk — ${bilgi.parcalar.map(p => p.tip).join(', ')}`);
