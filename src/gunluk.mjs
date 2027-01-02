@@ -196,6 +196,11 @@ async function yayinla(yol) {
     v.youtube = { id: s.id, url: s.url, gizlilik: s.gizlilik, not: s.not || '' };
     kaydet();
     mesaj.push(s.url + (s.not ? `\n⚠️${s.not}` : ''));
+    // Disk dolmasın: yüklenen video dosyası PC'den silinir (kullanıcı kararı, 2027-01-02). Saklamak için --dosya-tut.
+    if (s.id && !bayrak('--dosya-tut')) {
+      try { fs.unlinkSync(path.join(cikti, v.dosya)); v.dosyaSilindi = true; paketYaz(yol, p); console.log('  PC’den silindi: ' + v.dosya); }
+      catch (e) { console.log('  silinemedi: ' + v.dosya + ' (' + e.message + ')'); }
+    }
   }
   p.durum = 'yayinlandi'; p.yayin = new Date().toISOString(); paketYaz(yol, p);
   await telegram(mesaj.join('\n'));
