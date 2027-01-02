@@ -597,5 +597,58 @@
       "_RlIbBoyxJw",
       "Wts8cQTRTa0"
     ]
+  },
+  {
+    "tarih": "2027-01-02",
+    "title": "skull crossing's spooky-sweet adventure 💀🚦",
+    "baslik_jp": "ドクロ踏切のドキドキ大冒険",
+    "premise": "",
+    "turler": [],
+    "hikayeler": [
+      "skull crossing's spooky-sweet adventure 💀🚦",
+      "orange pup crossing's new year trip 🍊🚦"
+    ],
+    "kaynak": "dosya",
+    "format": "uc3d",
+    "uclar": [],
+    "bolumler": [
+      {
+        "baslik": "skull crossing's spooky-sweet adventure 💀🚦",
+        "fikir": "A friendly skull-headed pole crossing scares nobody and makes friends everywhere: castle door party, forest fireflies, funfair tower chaos, lighthouse battery, sunset train guard, moon laser duel, candy-land fruit finale.",
+        "kahraman": "direk/kafatasi",
+        "kalipler": [
+          "kapi",
+          "donusum",
+          "kaos",
+          "sorun",
+          "tren",
+          "duello",
+          "meyve"
+        ]
+      },
+      {
+        "baslik": "orange pup crossing's new year trip 🍊🚦",
+        "fikir": "An orange-headed robot dog crossing travels to a New Year party: rice-field train guard, flower-field magic, desert tower chaos, beach battery, snowy race, space duel, and a sakura-street door party where all friends arrive.",
+        "kahraman": "kopek/portakal",
+        "kalipler": [
+          "tren",
+          "donusum",
+          "kaos",
+          "sorun",
+          "yaris",
+          "duello",
+          "kapi"
+        ]
+      }
+    ],
+    "dakika": 3.2,
+    "paket": "2027-01-02-myeg92lh",
+    "youtube": "tXWF7w6Wa7E",
+    "gizlilik": "public",
+    "hikayeVideolari": [
+      "tXWF7w6Wa7E",
+      "r8LaruQ3ZYc"
+    ],
+    "shortlar": []
   }
 ]
