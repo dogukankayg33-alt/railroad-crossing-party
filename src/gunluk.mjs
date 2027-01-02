@@ -101,7 +101,7 @@ function derlemeKur(hedefDk) {
 async function ucHazirla() {
   console.log('[asama] plan');
   let ham, kaynak;
-  if (deger('--bolum')) { ham = JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')); kaynak = 'dosya' }
+  if (deger('--bolum')) { ham = JSON.parse(fs.readFileSync(deger('--bolum'), 'utf8')); if (ham.ham) ham = ham.ham; kaynak = 'dosya' } // cikti/<ad>.json ({ham, plan}) da kabul
   else if (bayrak('--yedek-hikaye')) { ham = ucYedek(Date.now() % 1e9, ucSayisi, gecmis, ucBolumSayisi); kaynak = 'yedek' }
   else try { console.log('Claude günün 3D planını yazıyor…'); ham = await ucPlanClaude(gecmis, ucSayisi, mevsimNotu(bugun), ucBolumSayisi); kaynak = 'claude' }
   catch (e) { const neden = e instanceof Anthropic.APIError ? `API ${e.status}: ${e.message}` : e.message; console.warn('Claude kullanılamadı, yedek plana geçiliyor →', neden); await telegram(`⚠️ Railroad Crossing Party: Claude planı alınamadı, yedek plan kullanıldı.\n${neden}`); ham = ucYedek(Date.now() % 1e9, ucSayisi, gecmis, ucBolumSayisi); kaynak = 'yedek' }

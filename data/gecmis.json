@@ -559,5 +559,43 @@
       "--ehDPKj8gE"
     ],
     "shortlar": []
+  },
+  {
+    "tarih": "2027-01-02",
+    "title": "knock knock! who's in the barn? 🚪🚦",
+    "baslik_jp": "トントン!納屋から踏切",
+    "premise": "On a farm the barn door opens four times: a classic-headed robot dog, an orange cactus, a TV spider, then a GIANT watermelon pole crossing bursts the door apart; line dance in the hay. / Two classic crossings (Japanese and European) guard snowy tracks while a naughty pumpkin-headed robot dog keeps sneaking under the gates, gets bonked, then rides a surprise second train away and comes",
+    "turler": [
+      "uc-kapi",
+      "uc-tren"
+    ],
+    "hikayeler": [
+      "knock knock! who's in the barn? 🚪🚦",
+      "naughty pumpkin pup vs snow train ❄️🚂"
+    ],
+    "kaynak": "dosya",
+    "format": "uc3d",
+    "uclar": [
+      {
+        "kalip": "kapi",
+        "fikir": "On a farm the barn door opens four times: a classic-headed robot dog, an orange cactus, a TV spider, then a GIANT watermelon pole crossing bursts the door apart; line dance in the hay.",
+        "arkaplan": "mekan-ciftlik"
+      },
+      {
+        "kalip": "tren",
+        "fikir": "Two classic crossings (Japanese and European) guard snowy tracks while a naughty pumpkin-headed robot dog keeps sneaking under the gates, gets bonked, then rides a surprise second train away and comes",
+        "arkaplan": "ray-kar"
+      }
+    ],
+    "bolumler": [],
+    "dakika": 0.5,
+    "paket": "2027-01-02-mye1u9yr",
+    "youtube": "_RlIbBoyxJw",
+    "gizlilik": "public",
+    "hikayeVideolari": [],
+    "shortlar": [
+      "_RlIbBoyxJw",
+      "Wts8cQTRTa0"
+    ]
   }
 ]
